@@ -39,31 +39,49 @@
       overflow-x: hidden;
     }
 
-    /* Tactical dot-matrix background */
-    .bg-tactical {
+    /* Tactical dot-matrix background for Loading / Error / Lockout */
+    .bg-dot-matrix {
       background-color: var(--bg-pitch);
       background-image: radial-gradient(#111622 1.25px, transparent 1.25px);
       background-size: 22px 22px;
     }
 
-    /* App shell: full screen on mobile, centered 430px tactical viewport on desktop */
+    /* Mobile-first shell centered on desktop */
     .app-shell {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       min-height: 100dvh;
       margin: 0 auto;
       position: relative;
       display: flex;
       flex-direction: column;
+      background-color: var(--bg-pitch);
       border-left: 1px solid rgba(255, 255, 255, 0.04);
       border-right: 1px solid rgba(255, 255, 255, 0.04);
     }
 
-    @media (max-width: 430px) {
+    @media (max-width: 440px) {
       .app-shell {
         border-left: none;
         border-right: none;
       }
+    }
+
+    /* Screen switching */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      width: 100%;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* Tactical card surface */
+    .tactical-card {
+      background-color: var(--bg-slate);
+      border: 1px solid var(--border-subtle);
     }
 
     /* 48px rotating biometric spinner */
@@ -77,12 +95,11 @@
       box-shadow: 0 0 18px rgba(204, 0, 0, 0.32), inset 0 0 10px rgba(204, 0, 0, 0.14);
       animation: bioSpin 0.9s linear infinite;
     }
-
     @keyframes bioSpin {
       to { transform: rotate(360deg); }
     }
 
-    /* Smooth quote fade transition */
+    /* Quote smooth fade */
     .quote-box {
       transition: opacity 0.45s ease, transform 0.45s ease;
     }
@@ -91,20 +108,103 @@
       transform: translateY(4px);
     }
 
-    /* Subtle pulsing status indicator */
+    /* Pulsing red status dot */
     .pulse-dot {
-      animation: tacticalPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      animation: tacticalPulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
-
     @keyframes tacticalPulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 0.35; transform: scale(0.82); }
     }
 
-    /* Modal pop-in animation */
-    .modal-backdrop {
-      transition: opacity 0.2s ease;
+    /* Square Viewfinder Frame */
+    .viewfinder-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      overflow: hidden;
+      background-color: #0B0F18;
+      border: 1.5px solid #1E2636;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     }
+
+    /* Mirror selfie preview ONLY via CSS */
+    .mirror-front {
+      transform: scaleX(-1);
+    }
+
+    /* 4 thin red corner target brackets (#CC0000, 1.5px) */
+    .corner-bracket {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      pointer-events: none;
+      z-index: 10;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .corner-tl { top: 22px; left: 22px; border-top: 1.5px solid #CC0000; border-left: 1.5px solid #CC0000; border-top-left-radius: 6px; }
+    .corner-tr { top: 22px; right: 22px; border-top: 1.5px solid #CC0000; border-right: 1.5px solid #CC0000; border-top-right-radius: 6px; }
+    .corner-bl { bottom: 22px; left: 22px; border-bottom: 1.5px solid #CC0000; border-left: 1.5px solid #CC0000; border-bottom-left-radius: 6px; }
+    .corner-br { bottom: 22px; right: 22px; border-bottom: 1.5px solid #CC0000; border-right: 1.5px solid #CC0000; border-bottom-right-radius: 6px; }
+
+    .viewfinder-analyzing .corner-tl { transform: translate(8px, 8px); border-color: #FF3B30; }
+    .viewfinder-analyzing .corner-tr { transform: translate(-8px, 8px); border-color: #FF3B30; }
+    .viewfinder-analyzing .corner-bl { transform: translate(8px, -8px); border-color: #FF3B30; }
+    .viewfinder-analyzing .corner-br { transform: translate(-8px, -8px); border-color: #FF3B30; }
+
+    /* 2-second red analysis laser sweep */
+    .scan-laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent 0%, #FF3B30 20%, #FF6B63 50%, #FF3B30 80%, transparent 100%);
+      box-shadow: 0 0 18px 3px rgba(255, 59, 48, 0.75);
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+    }
+    .viewfinder-analyzing .scan-laser {
+      display: block;
+      animation: laserSweep 1s ease-in-out infinite alternate;
+    }
+    @keyframes laserSweep {
+      0% { top: 8%; }
+      100% { top: 90%; }
+    }
+
+    /* Angled result stamp (15 deg) */
+    .result-stamp {
+      position: absolute;
+      top: 18px;
+      left: 16px;
+      z-index: 20;
+      transform: rotate(-15deg);
+      border: 3px solid #FF3B30;
+      color: #FF3B30;
+      background-color: rgba(6, 9, 15, 0.78);
+      padding: 4px 14px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 18px rgba(204, 0, 0, 0.35);
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    /* Accessible off-screen file input (NEVER display:none so mobile/iframes always open gallery) */
+    .offscreen-file-input {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    /* Modal animation */
     .modal-card {
       animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -113,43 +213,31 @@
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* Toast notification animation */
-    .toast-enter {
-      animation: toastSlide 0.25s ease forwards;
-    }
-    @keyframes toastSlide {
-      from { opacity: 0; transform: translate(-50%, 12px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-
-    /* Tactical card surface */
-    .tactical-card {
-      background-color: var(--bg-slate);
-      border: 1px solid var(--border-subtle);
-    }
-
-    /* Screen visibility helper */
-    .screen {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-    }
-    .screen.active {
-      display: flex;
+    /* Disabled camera button state */
+    .btn-disabled {
+      opacity: 0.3;
+      pointer-events: none;
     }
   </style>
 </head>
-<body class="bg-tactical antialiased selection:bg-[#CC0000] selection:text-white">
+<body class="antialiased selection:bg-[#CC0000] selection:text-white">
+
+  <!-- REAL FILE INPUT FOR GALLERY (accessible off-screen, connected via <label for="gallery-input">) -->
+  <input
+    id="gallery-input"
+    type="file"
+    accept="image/*"
+    class="offscreen-file-input"
+    aria-label="בחר תמונה מהגלריה"
+  />
 
   <div class="app-shell">
 
     <!-- =========================================================
          SCREEN 1: LOADING SCREEN (#screen-loading)
          ========================================================= -->
-    <section id="screen-loading" class="screen active justify-between px-6 py-8 select-none" aria-live="polite">
-      <!-- Top Brand Header -->
+    <section id="screen-loading" class="screen active bg-dot-matrix justify-between px-6 py-8 select-none" aria-live="polite">
       <header class="flex items-center justify-center gap-3 pt-2">
-        <!-- Custom Red Biometric Scanner SVG Logo -->
         <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M4 10V6C4 4.89543 4.89543 4 6 4H10" stroke="#CC0000" stroke-width="2.4" stroke-linecap="round"/>
           <path d="M22 4H26C27.1046 4 28 4.89543 28 6V10" stroke="#CC0000" stroke-width="2.4" stroke-linecap="round"/>
@@ -157,27 +245,24 @@
           <path d="M10 28H6C4.89543 28 4 27.1046 4 26V22" stroke="#CC0000" stroke-width="2.4" stroke-linecap="round"/>
           <circle cx="16" cy="14" r="3.5" stroke="#FF3B30" stroke-width="2"/>
           <path d="M10.5 22.5C11.4 19.9 13.5 18.5 16 18.5C18.5 18.5 20.6 19.9 21.5 22.5" stroke="#FF3B30" stroke-width="2" stroke-linecap="round"/>
-          <line x1="7" y1="16" x2="25" y2="16" stroke="#CC0000" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.7"/>
         </svg>
         <h1 class="text-[18px] font-bold tracking-tight text-[#F4F6F9]">
           BioScan <span class="font-medium text-[#6B7B90]">(מי מולי?)</span>
         </h1>
       </header>
 
-      <!-- Center Spinner & Status -->
       <main class="flex flex-col items-center justify-center text-center my-auto py-10">
-        <div class="relative flex items-center justify-center mb-6">
+        <div class="mb-6">
           <div class="bio-spinner" role="status" aria-label="טוען"></div>
         </div>
-        <p id="loading-status-text" class="text-[14px] font-medium text-[#6B7B90] mb-2">
+        <p class="text-[14px] font-medium text-[#6B7B90] mb-2">
           טוען מערכת זיהוי ביומטרית...
         </p>
         <p class="text-[12px] text-[#6B7B90]/80 max-w-[280px] leading-relaxed">
-          בטעינה הראשונה יורדים כ־20MB לזיכרון המכשיר בלבד
+          בפעם הראשונה יורדים כ־20MB למכשיר
         </p>
       </main>
 
-      <!-- Bottom Rotating AI Pioneers Quotes -->
       <footer class="pb-4 min-h-[104px] flex flex-col items-center justify-end text-center">
         <div id="quote-container" class="quote-box max-w-[340px]">
           <p id="quote-text" class="text-[14px] leading-relaxed text-[#6B7B90] mb-2"></p>
@@ -187,11 +272,10 @@
     </section>
 
     <!-- =========================================================
-         SCREEN 2: SYSTEM ERROR + DEMO MODE ENTRY (#screen-error)
+         SCREEN ERROR: SYSTEM ERROR + DEMO MODE ENTRY (#screen-error)
          ========================================================= -->
-    <section id="screen-error" class="screen bg-[#06090F] justify-center px-6 py-10">
+    <section id="screen-error" class="screen bg-dot-matrix justify-center px-6 py-10">
       <div class="flex flex-col items-center text-center w-full my-auto">
-        <!-- Red Warning Triangle SVG (56px, #FF3B30) -->
         <div class="mb-5">
           <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M25.4019 9.5C26.5566 7.5 29.4434 7.5 30.5981 9.5L49.6506 42.5C50.8053 44.5 49.3619 47 47.0526 47H8.94744C6.63804 47 5.19467 44.5 6.34937 42.5L25.4019 9.5Z" stroke="#FF3B30" stroke-width="2.8" fill="rgba(255, 59, 48, 0.08)"/>
@@ -200,11 +284,10 @@
           </svg>
         </div>
 
-        <h2 class="text-[18px] font-bold text-[#F4F6F9] mb-4 leading-snug max-w-[300px]">
+        <h2 class="text-[18px] font-bold text-[#F4F6F9] mb-4 leading-snug max-w-[310px]">
           אירעה שגיאה בטעינת מערכת הזיהוי המקומית.
         </h2>
 
-        <!-- Technical Error Detail Box -->
         <div class="w-full tactical-card rounded-xl p-3.5 mb-7 text-left" dir="ltr">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-[10px] uppercase tracking-widest text-[#6B7B90] font-semibold">SYSTEM DIAGNOSTIC</span>
@@ -213,7 +296,6 @@
           <pre id="error-detail-text" class="text-[12px] font-mono text-[#F4F6F9]/85 whitespace-pre-wrap break-words m-0 max-h-28 overflow-y-auto leading-relaxed">Unknown initialization error</pre>
         </div>
 
-        <!-- Primary & Secondary Action Buttons -->
         <div class="w-full flex flex-col gap-3">
           <button
             id="btn-reload-app"
@@ -228,179 +310,347 @@
             type="button"
             class="w-full h-[52px] rounded-[12px] bg-[#111622] border border-[#CC0000] hover:bg-[#191F2E] active:scale-[0.99] transition text-[#F4F6F9] font-medium text-[15px] flex items-center justify-center cursor-pointer"
           >
-            הפעל מצב הדגמה
+            כניסה למצב הדגמה (Demo)
           </button>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         SCREEN 3: STEP 1 READY / DEMO PREVIEW HUB (#screen-ready)
+         SCREEN 2: LIVE SCANNER (#screen-scanner)
          ========================================================= -->
-    <section id="screen-ready" class="screen justify-between px-5 py-6">
-      <div>
-        <!-- Persistent Demo Mode Pill Badge (shown only in demo mode) -->
-        <div id="demo-badge-wrap" class="hidden justify-center mb-4">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1C1015] border border-[#CC0000]/60 text-[12px] font-medium text-[#FF3B30] shadow-[0_0_16px_rgba(204,0,0,0.16)]">
-            <span class="w-2 h-2 rounded-full bg-[#FF3B30] pulse-dot"></span>
-            <span>מצב הדגמה — תוצאות מדומות</span>
+    <section id="screen-scanner" class="screen justify-between px-5 py-5 gap-4">
+      <!-- Top Bar: RTL -> First child = Right (ימין), Last child = Left (שמאל) -->
+      <header class="flex items-center justify-between gap-2">
+        <!-- Top-Right: Status Title + Subtitle + Pulsing Dot -->
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="text-[16px] font-bold text-[#F4F6F9]">סריקה</span>
+            <span id="scanner-demo-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#CC0000] text-[#FF3B30] bg-[#1C1015]">
+              מצב הדגמה
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="scanner-status-dot" class="w-2 h-2 rounded-full bg-[#FF3B30] pulse-dot"></span>
+            <span id="scanner-status-text" class="text-[13px] text-[#6B7B90]">מזהה פנים...</span>
           </div>
         </div>
 
-        <!-- Header -->
-        <header class="flex items-center justify-between pb-4 mb-5 border-b border-white/[0.08]">
-          <div class="flex items-center gap-2.5">
-            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M4 10V6C4 4.89543 4.89543 4 6 4H10" stroke="#CC0000" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M22 4H26C27.1046 4 28 4.89543 28 6V10" stroke="#CC0000" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M28 22V26C28 27.1046 27.1046 28 26 28H22" stroke="#CC0000" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M10 28H6C4.89543 28 4 27.1046 4 26V22" stroke="#CC0000" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="16" cy="14" r="3.5" stroke="#FF3B30" stroke-width="2"/>
-              <path d="M10.5 22.5C11.4 19.9 13.5 18.5 16 18.5C18.5 18.5 20.6 19.9 21.5 22.5" stroke="#FF3B30" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <div>
-              <h1 class="text-[18px] font-bold text-[#F4F6F9] leading-none">
-                BioScan <span class="text-[#6B7B90] font-medium">(מי מולי?)</span>
-              </h1>
-            </div>
+        <!-- Top-Left: Debug Toggle Pill + Sound Mute/Unmute Circular Button -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="btn-debug-toggle h-[36px] px-3 rounded-full text-[12px] font-medium border border-white/10 bg-[#111622] text-[#6B7B90] hover:text-[#F4F6F9] transition cursor-pointer"
+          >
+            מצב בדיקה
+          </button>
+          <button
+            type="button"
+            class="btn-sound-toggle w-[44px] h-[44px] rounded-full bg-[#06090F]/70 border border-white/10 flex items-center justify-center text-[#F4F6F9] hover:border-[#CC0000]/60 transition cursor-pointer"
+            aria-label="השתק או הפעל קול"
+          >
+            <!-- SVG injected dynamically -->
+          </button>
+        </div>
+      </header>
+
+      <!-- Center: Square 1:1 Viewfinder Frame -->
+      <div class="flex flex-col gap-3 my-auto">
+        <div id="viewfinder-frame" class="viewfinder-frame">
+          <!-- Live Camera Video -->
+          <video
+            id="camera-video"
+            autoplay
+            muted
+            playsinline
+            class="w-full h-full object-cover block"
+          ></video>
+
+          <!-- Static / Gallery / Frozen Image Preview -->
+          <img
+            id="preview-image"
+            alt="תצוגה מקדימה לניתוח"
+            class="hidden absolute inset-0 w-full h-full object-cover z-[5]"
+          />
+
+          <!-- 4 Clean Red Corner Target Brackets -->
+          <div class="corner-bracket corner-tl"></div>
+          <div class="corner-bracket corner-tr"></div>
+          <div class="corner-bracket corner-bl"></div>
+          <div class="corner-bracket corner-br"></div>
+
+          <!-- 2-Second Red Analysis Laser Line -->
+          <div class="scan-laser"></div>
+
+          <!-- Analyzing Bottom Badge -->
+          <div
+            id="analyzing-badge"
+            class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-[#06090F]/85 border border-[#CC0000]/70 text-[12px] font-medium text-[#F4F6F9] whitespace-nowrap shadow-lg"
+          >
+            מנתח נתונים ביומטריים...
           </div>
-          <span class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-[#111622] border border-white/[0.08] text-[#6B7B90]">
-            v1.0 • שלב 1
-          </span>
-        </header>
 
-        <!-- System Status Card -->
-        <div class="tactical-card rounded-2xl p-5 mb-5">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2.5">
-              <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot"></span>
-              <h2 id="ready-status-title" class="text-[16px] font-bold text-[#F4F6F9]">
-                מערכת ביומטרית מוכנה
-              </h2>
+          <!-- Camera Denied / Unavailable Overlay -->
+          <div
+            id="camera-denied-overlay"
+            class="hidden absolute inset-0 z-30 bg-[#0B0F18]/95 flex-col items-center justify-center text-center p-6"
+          >
+            <div class="w-12 h-12 rounded-xl bg-[#111622] border border-white/10 flex items-center justify-center mb-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B7B90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16.5 7.5l4-2.5v14l-4-2.5"/>
+                <rect x="2" y="6" width="14" height="12" rx="2"/>
+                <line x1="2" y1="2" x2="22" y2="22" stroke="#FF3B30"/>
+              </svg>
             </div>
-            <span class="text-[11px] font-mono text-[#6B7B90]" dir="ltr">LOCAL WASM</span>
-          </div>
 
-          <p class="text-[13px] text-[#6B7B90] mb-3">
-            זהויות טעונות במאגר המקומי:
-          </p>
+            <p class="text-[14px] font-medium text-[#F4F6F9] leading-relaxed max-w-[260px] mb-1.5">
+              אין גישה למצלמה. האפליקציה במצב ניתוח תמונות מהגלריה בלבד.
+            </p>
+            <p id="camera-error-reason" class="text-[11px] text-[#6B7B90] mb-4 max-w-[260px] break-words"></p>
 
-          <!-- Loaded Identities Chips -->
-          <div id="identity-chips" class="flex flex-wrap gap-2">
-            <!-- Populated dynamically from labels.json or Demo Mode -->
+            <!-- Direct Gallery Trigger Label -->
+            <label
+              for="gallery-input"
+              class="w-full max-w-[240px] h-[46px] rounded-xl bg-[#CC0000] hover:bg-[#E00000] active:scale-[0.99] transition text-[#F4F6F9] font-bold text-[14px] flex items-center justify-center gap-2 cursor-pointer mb-2.5 shadow-[0_0_18px_rgba(204,0,0,0.28)]"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>בחר תמונה מהגלריה</span>
+            </label>
+
+            <button
+              id="btn-retry-camera"
+              type="button"
+              class="w-full max-w-[240px] h-[40px] rounded-xl bg-[#111622] border border-white/10 hover:border-[#CC0000]/60 text-[13px] font-medium text-[#F4F6F9] transition cursor-pointer mb-2"
+            >
+              נסה לפתוח מצלמה שוב
+            </button>
+
+            <button
+              id="btn-demo-sim-scan"
+              type="button"
+              class="hidden w-full max-w-[240px] h-[38px] rounded-xl bg-transparent border border-[#CC0000]/50 text-[12px] font-medium text-[#FF3B30] hover:bg-[#CC0000]/10 transition cursor-pointer mb-2"
+            >
+              הדמיית סריקה חיה (Demo)
+            </button>
+
+            <button
+              id="btn-no-gallery-access"
+              type="button"
+              class="text-[11px] text-[#6B7B90] underline underline-offset-4 hover:text-[#F4F6F9] mt-1 cursor-pointer bg-transparent border-0"
+            >
+              אין גישה גם לגלריה
+            </button>
           </div>
         </div>
 
-        <!-- Step 1 Interactive Design Preview Panel -->
-        <div class="tactical-card rounded-2xl p-5">
-          <div class="flex items-center gap-2 mb-3.5">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CC0000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-              <polyline points="2 17 12 22 22 17"></polyline>
-              <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-            <h3 class="text-[14px] font-bold text-[#F4F6F9]">בדיקת מצבי ממשק — שלב 1</h3>
+        <!-- Debug Live Panel (visible only when Debug Mode is ON) -->
+        <div id="debug-live-panel" class="hidden tactical-card rounded-xl p-3 font-mono text-[12px]">
+          <div class="flex items-center justify-between mb-1.5 pb-1.5 border-b border-white/[0.06]">
+            <span class="text-[#6B7B90] font-sans text-[11px] font-medium">נתוני מודל בזמן אמת</span>
+            <span id="debug-state-badge" class="text-[11px] font-sans font-bold text-[#FF3B30]">ממתין</span>
           </div>
-
-          <div class="flex flex-col gap-3">
-            <button
-              id="btn-preview-loading"
-              type="button"
-              class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#06090F] border border-white/[0.08] hover:border-[#CC0000]/60 active:scale-[0.99] transition flex items-center justify-between text-right cursor-pointer"
-            >
-              <span class="text-[14px] font-medium text-[#F4F6F9]">תצוגה חוזרת של מסך הטעינה (4 שניות)</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7B90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-              </svg>
-            </button>
-
-            <button
-              id="btn-preview-camera-dialog"
-              type="button"
-              class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#06090F] border border-white/[0.08] hover:border-[#CC0000]/60 active:scale-[0.99] transition flex items-center justify-between text-right cursor-pointer"
-            >
-              <span class="text-[14px] font-medium text-[#F4F6F9]">תצוגת דיאלוג הרשאת מצלמה</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7B90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-            </button>
-
-            <button
-              id="btn-back-to-error"
-              type="button"
-              class="hidden w-full min-h-[46px] px-4 py-3 rounded-xl bg-transparent border border-[#CC0000]/40 hover:border-[#CC0000] active:scale-[0.99] transition items-center justify-between text-right cursor-pointer"
-            >
-              <span class="text-[14px] font-medium text-[#FF3B30]">חזרה למסך שגיאה</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                <line x1="12" y1="9" x2="12" y2="13"></line>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-              </svg>
-            </button>
+          <div id="debug-live-rows" class="flex flex-col gap-1 text-[#F4F6F9]/90">
+            <div class="text-[#6B7B90]">ממתין לפריים...</div>
           </div>
         </div>
       </div>
 
-      <!-- Footer Status Line -->
-      <footer class="pt-6 pb-2 text-center">
-        <p class="text-[12px] text-[#6B7B90]">
-          שלב 1 הושלם • בשלב 2 יחוברו המצלמה החיה והפקדים
-        </p>
+      <!-- Bottom Area: Heading + Camera (Right) & Gallery (Left) -->
+      <footer class="flex flex-col items-center gap-3 pb-2">
+        <h2 class="text-[18px] font-bold text-[#F4F6F9]">מצב סריקה</h2>
+
+        <!-- RTL Row: First child = Bottom-Right (ימין למטה), Second child = Bottom-Left (שמאל למטה) -->
+        <div class="w-full grid grid-cols-2 gap-4">
+          <!-- Bottom-Right: Switch Camera Button -->
+          <button
+            id="btn-switch-camera"
+            type="button"
+            class="h-[82px] rounded-[16px] bg-[#111622]/90 border border-white/[0.08] hover:border-[#CC0000]/60 active:scale-[0.98] transition flex flex-col items-center justify-center gap-1.5 text-[#F4F6F9] cursor-pointer"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>
+              <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path d="m18 22-3-3 3-3"/>
+              <path d="m6 2 3 3-3 3"/>
+            </svg>
+            <span class="text-[14px] font-medium">מצלמה</span>
+          </button>
+
+          <!-- Bottom-Left: Real Gallery Trigger Label -->
+          <label
+            for="gallery-input"
+            class="h-[82px] rounded-[16px] bg-[#111622]/90 border border-white/[0.08] hover:border-[#CC0000]/60 active:scale-[0.98] transition flex flex-col items-center justify-center gap-1.5 text-[#F4F6F9] cursor-pointer"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span class="text-[14px] font-medium">גלריה</span>
+          </label>
+        </div>
       </footer>
     </section>
 
     <!-- =========================================================
-         OVERLAY: CAMERA PERMISSION DIALOG (#modal-camera-permission)
+         SCREEN 3: DETECTION RESULT (#screen-result)
          ========================================================= -->
-    <div
-      id="modal-camera-permission"
-      class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-6 modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="camera-modal-title"
-    >
-      <div class="modal-card w-full max-w-[360px] tactical-card rounded-2xl p-6 shadow-2xl text-center">
-        <div class="w-12 h-12 rounded-xl bg-[#CC0000]/15 border border-[#CC0000]/30 flex items-center justify-center mx-auto mb-4">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
+    <section id="screen-result" class="screen justify-between px-5 py-5 gap-4">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-[16px] font-bold text-[#F4F6F9]">תוצאת זיהוי</span>
+          <span id="result-demo-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#CC0000] text-[#FF3B30] bg-[#1C1015]">
+            מצב הדגמה
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="btn-debug-toggle h-[36px] px-3 rounded-full text-[12px] font-medium border border-white/10 bg-[#111622] text-[#6B7B90] hover:text-[#F4F6F9] transition cursor-pointer"
+          >
+            מצב בדיקה
+          </button>
+          <button
+            type="button"
+            class="btn-sound-toggle w-[44px] h-[44px] rounded-full bg-[#06090F]/70 border border-white/10 flex items-center justify-center text-[#F4F6F9] hover:border-[#CC0000]/60 transition cursor-pointer"
+            aria-label="השתק או הפעל קול"
+          >
+            <!-- SVG injected dynamically -->
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Result Body -->
+      <div class="flex flex-col gap-3.5 my-auto">
+        <!-- Frozen Square Frame + 15° Angled Stamp -->
+        <div class="viewfinder-frame max-h-[300px] mx-auto">
+          <img
+            id="result-image"
+            alt="פריים שנותח"
+            class="w-full h-full object-cover block"
+          />
+          <div id="result-stamp" class="result-stamp">מאומת</div>
+        </div>
+
+        <!-- Huge 40px Bold Result Name -->
+        <h2 id="result-main-name" class="text-[40px] font-extrabold text-[#F4F6F9] text-center leading-tight tracking-tight">
+          יהונתן
+        </h2>
+
+        <!-- 3 Stacked Data Blocks -->
+        <div id="result-data-blocks" class="flex flex-col gap-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Debug 4-Decimal Readout (visible only when Debug Mode is ON) -->
+        <div id="debug-result-panel" class="hidden tactical-card rounded-xl p-3 font-mono text-[12px]">
+          <div class="text-[#6B7B90] font-sans text-[11px] font-medium mb-1">ערכי הסתברות מדויקים (4 ספרות)</div>
+          <div id="debug-result-rows" class="flex flex-col gap-0.5 text-[#F4F6F9]/90"></div>
+        </div>
+
+        <!-- Demo Scenario Switcher Pills (visible only in Demo Mode) -->
+        <div id="demo-scenario-bar" class="hidden flex-wrap items-center justify-center gap-1.5 pt-1">
+          <span class="text-[11px] text-[#6B7B90] ml-1">תצוגת הדגמה:</span>
+          <button type="button" data-demo-preset="yehonatan" class="demo-preset-btn px-2.5 py-1 rounded-lg bg-[#111622] border border-white/10 text-[11px] text-[#F4F6F9] hover:border-[#CC0000] cursor-pointer">יהונתן</button>
+          <button type="button" data-demo-preset="maor" class="demo-preset-btn px-2.5 py-1 rounded-lg bg-[#111622] border border-white/10 text-[11px] text-[#F4F6F9] hover:border-[#CC0000] cursor-pointer">מאור</button>
+          <button type="button" data-demo-preset="ilay" class="demo-preset-btn px-2.5 py-1 rounded-lg bg-[#111622] border border-white/10 text-[11px] text-[#F4F6F9] hover:border-[#CC0000] cursor-pointer">איליי</button>
+          <button type="button" data-demo-preset="liar" class="demo-preset-btn px-2.5 py-1 rounded-lg bg-[#111622] border border-[#CC0000]/50 text-[11px] text-[#FF3B30] hover:border-[#FF3B30] cursor-pointer">שקרן!</button>
+        </div>
+      </div>
+
+      <!-- Primary Bottom CTA Button -->
+      <footer class="pb-2">
+        <button
+          id="btn-scan-again"
+          type="button"
+          class="w-full h-[56px] rounded-[12px] bg-[#CC0000] hover:bg-[#E00000] active:scale-[0.99] transition text-[#06090F] font-bold text-[18px] flex items-center justify-center shadow-[0_0_24px_rgba(204,0,0,0.3)] cursor-pointer"
+        >
+          סרוק שוב
+        </button>
+      </footer>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: FULL LOCKOUT (#screen-lockout)
+         ========================================================= -->
+    <section id="screen-lockout" class="screen bg-dot-matrix justify-center px-6 py-10">
+      <div class="flex flex-col items-center text-center w-full my-auto">
+        <div class="w-16 h-16 rounded-2xl bg-[#FF3B30]/10 border border-[#FF3B30]/30 flex items-center justify-center mb-6">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
         </div>
 
-        <h3 id="camera-modal-title" class="text-[18px] font-bold text-[#F4F6F9] mb-2">
-          נדרשת גישה למצלמה
-        </h3>
-        <p class="text-[14px] text-[#6B7B90] leading-relaxed mb-6">
-          האפליקציה מנתחת פנים מקומית על המכשיר שלך בלבד.
+        <h2 class="text-[20px] font-bold text-[#F4F6F9] mb-3">
+          הגישה נחסמה
+        </h2>
+        <p class="text-[14px] text-[#6B7B90] leading-relaxed max-w-[290px] mb-8">
+          אין באפשרותנו לפעול ללא הרשאות בסיסיות.
         </p>
 
-        <div class="flex flex-col gap-2.5">
-          <button
-            id="btn-allow-camera"
-            type="button"
-            class="w-full h-[50px] rounded-xl bg-[#CC0000] hover:bg-[#E00000] active:scale-[0.99] transition text-[#F4F6F9] font-bold text-[15px] cursor-pointer"
-          >
-            אפשר גישה
-          </button>
-          <button
-            id="btn-gallery-only"
-            type="button"
-            class="w-full h-[46px] rounded-xl bg-transparent hover:bg-white/[0.04] active:scale-[0.99] transition text-[#6B7B90] font-medium text-[14px] cursor-pointer"
-          >
-            שימוש בגלריה בלבד
-          </button>
+        <button
+          id="btn-lockout-reload"
+          type="button"
+          class="w-full h-[56px] rounded-[12px] bg-[#CC0000] hover:bg-[#E00000] active:scale-[0.99] transition text-[#06090F] font-bold text-[18px] flex items-center justify-center shadow-[0_0_24px_rgba(204,0,0,0.28)] cursor-pointer"
+        >
+          נסה שוב / רענן
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         OVERLAY: CAMERA PERMISSION DIALOG (#modal-permission)
+         ========================================================= -->
+    <div
+      id="modal-permission"
+      class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="permission-modal-title"
+    >
+      <div class="modal-card w-full max-w-[360px] tactical-card rounded-2xl overflow-hidden shadow-2xl text-center border-t-2 border-t-[#CC0000]">
+        <div class="p-6">
+          <div class="w-12 h-12 rounded-xl bg-[#CC0000]/15 border border-[#CC0000]/30 flex items-center justify-center mx-auto mb-4">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+
+          <h3 id="permission-modal-title" class="text-[18px] font-bold text-[#F4F6F9] mb-2">
+            נדרשת גישה למצלמה
+          </h3>
+          <p class="text-[14px] text-[#6B7B90] leading-relaxed mb-6">
+            האפליקציה מנתחת פנים מקומית על המכשיר שלך בלבד.
+          </p>
+
+          <div class="flex flex-col gap-2.5">
+            <button
+              id="btn-allow-camera"
+              type="button"
+              class="w-full h-[50px] rounded-xl bg-[#CC0000] hover:bg-[#E00000] active:scale-[0.99] transition text-[#F4F6F9] font-bold text-[16px] cursor-pointer"
+            >
+              אפשר גישה
+            </button>
+            <button
+              id="btn-gallery-only"
+              type="button"
+              class="w-full h-[46px] rounded-xl bg-transparent hover:bg-white/[0.04] active:scale-[0.99] transition text-[#6B7B90] font-medium text-[14px] cursor-pointer"
+            >
+              שימוש בגלריה בלבד
+            </button>
+          </div>
         </div>
       </div>
     </div>
-
-    <!-- Subtle Toast Feedback (never alert()) -->
-    <div
-      id="tactical-toast"
-      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#111622] border border-white/10 text-[13px] text-[#F4F6F9] shadow-xl whitespace-nowrap"
-      role="status"
-    ></div>
 
   </div>
 
@@ -476,23 +726,27 @@ window.dispatchEvent(new Event("faceapp-ready"));
 <!-- ============ END OF FIXED TECHNICAL BLOCK ============ -->
 
 <!-- =========================================================
-     APPLICATION LOGIC (STEP 1)
+     BIOSCAN APPLICATION LOGIC
      ========================================================= -->
 <script type="module">
-  // 1. Label Mapping (labels.json -> Hebrew display names)
+  // ---------------------------------------------------------
+  // 1. Constants & Label Mapping
+  // ---------------------------------------------------------
   const LABEL_MAP = {
     ilay: "איליי",
+    "איליי": "איליי",
     maor: "מאור",
-    yehonatan: "יהונתן"
+    "מאור": "מאור",
+    yehonatan: "יהונתן",
+    "יהונתן": "יהונתן"
   };
 
-  function mapLabelToHebrew(rawLabel) {
-    if (!rawLabel) return "";
-    const key = String(rawLabel).trim().toLowerCase();
-    return LABEL_MAP[key] || rawLabel;
+  function mapLabelToHebrew(raw) {
+    if (!raw) return "";
+    const key = String(raw).trim().toLowerCase();
+    return LABEL_MAP[key] || raw;
   }
 
-  // 2. Authentic AI Pioneers ("סנדקי ה־AI") Quotes in Hebrew
   const AI_QUOTES = [
     {
       text: "״אנחנו מנסים לבנות מחשבים שלומדים מהניסיון, בדיוק כמו שהמוח האנושי עושה.״",
@@ -515,15 +769,26 @@ window.dispatchEvent(new Event("faceapp-ready"));
       author: "— פיי-פיי לי (Fei-Fei Li)"
     },
     {
-      text: "״בינה מלאכותית היא החשמל החדש — היא תשנה כמעט כל תחום בחיינו.״",
-      author: "— אנדרו אנג (Andrew Ng)"
+      text: "״בינה מלאכותית היא הכלי החשוב ביותר שהאנושות בנתה אי פעם להבנת העולם.״",
+      author: "— דמיס הסביס (Demis Hassabis)"
     }
   ];
 
-  // 3. DOM Elements
+  // Storage Keys
+  const KEY_MUTED = "bioscan_muted";
+  const KEY_FACING = "bioscan_facing";
+  const KEY_DEBUG = "bioscan_debug";
+  const KEY_CAM_GRANTED = "bioscan_cam_granted";
+
+  // ---------------------------------------------------------
+  // 2. DOM References
+  // ---------------------------------------------------------
   const screenLoading = document.getElementById("screen-loading");
   const screenError = document.getElementById("screen-error");
-  const screenReady = document.getElementById("screen-ready");
+  const screenScanner = document.getElementById("screen-scanner");
+  const screenResult = document.getElementById("screen-result");
+  const screenLockout = document.getElementById("screen-lockout");
+  const modalPermission = document.getElementById("modal-permission");
 
   const quoteContainer = document.getElementById("quote-container");
   const quoteTextEl = document.getElementById("quote-text");
@@ -532,56 +797,170 @@ window.dispatchEvent(new Event("faceapp-ready"));
   const errorDetailText = document.getElementById("error-detail-text");
   const btnReloadApp = document.getElementById("btn-reload-app");
   const btnEnterDemo = document.getElementById("btn-enter-demo");
+  const btnLockoutReload = document.getElementById("btn-lockout-reload");
 
-  const demoBadgeWrap = document.getElementById("demo-badge-wrap");
-  const statusDot = document.getElementById("status-dot");
-  const readyStatusTitle = document.getElementById("ready-status-title");
-  const identityChips = document.getElementById("identity-chips");
-
-  const btnPreviewLoading = document.getElementById("btn-preview-loading");
-  const btnPreviewCameraDialog = document.getElementById("btn-preview-camera-dialog");
-  const btnBackToError = document.getElementById("btn-back-to-error");
-
-  const modalCamera = document.getElementById("modal-camera-permission");
   const btnAllowCamera = document.getElementById("btn-allow-camera");
   const btnGalleryOnly = document.getElementById("btn-gallery-only");
-  const tacticalToast = document.getElementById("tactical-toast");
 
-  // 4. App State
-  let isDemoMode = false;
-  let loadedLabels = [];
-  let lastErrorMessage = "";
+  const galleryInput = document.getElementById("gallery-input");
+  const cameraVideo = document.getElementById("camera-video");
+  const previewImage = document.getElementById("preview-image");
+  const viewfinderFrame = document.getElementById("viewfinder-frame");
+  const analyzingBadge = document.getElementById("analyzing-badge");
+  const cameraDeniedOverlay = document.getElementById("camera-denied-overlay");
+  const cameraErrorReason = document.getElementById("camera-error-reason");
+  const btnRetryCamera = document.getElementById("btn-retry-camera");
+  const btnDemoSimScan = document.getElementById("btn-demo-sim-scan");
+  const btnNoGalleryAccess = document.getElementById("btn-no-gallery-access");
+  const btnSwitchCamera = document.getElementById("btn-switch-camera");
+
+  const scannerDemoBadge = document.getElementById("scanner-demo-badge");
+  const resultDemoBadge = document.getElementById("result-demo-badge");
+  const scannerStatusText = document.getElementById("scanner-status-text");
+  const debugLivePanel = document.getElementById("debug-live-panel");
+  const debugStateBadge = document.getElementById("debug-state-badge");
+  const debugLiveRows = document.getElementById("debug-live-rows");
+
+  const resultImage = document.getElementById("result-image");
+  const resultStamp = document.getElementById("result-stamp");
+  const resultMainName = document.getElementById("result-main-name");
+  const resultDataBlocks = document.getElementById("result-data-blocks");
+  const debugResultPanel = document.getElementById("debug-result-panel");
+  const debugResultRows = document.getElementById("debug-result-rows");
+  const demoScenarioBar = document.getElementById("demo-scenario-bar");
+  const btnScanAgain = document.getElementById("btn-scan-again");
+
+  const soundButtons = document.querySelectorAll(".btn-sound-toggle");
+  const debugButtons = document.querySelectorAll(".btn-debug-toggle");
+  const demoPresetButtons = document.querySelectorAll(".demo-preset-btn");
+
+  // ---------------------------------------------------------
+  // 3. Application State (with safe localStorage persistence)
+  // ---------------------------------------------------------
+  function readStorage(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch {
+      return fallback;
+    }
+  }
+  function writeStorage(key, val) {
+    try {
+      localStorage.setItem(key, String(val));
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
+  let demoMode = false;
+  let isMuted = readStorage(KEY_MUTED, "false") === "true";
+  let currentFacing = readStorage(KEY_FACING, "user") === "environment" ? "environment" : "user";
+  let debugMode = readStorage(KEY_DEBUG, "false") === "true";
+  let cameraActive = false;
+  let isAnalyzing = false;
+  let scanLoopTimer = null;
+  let scanSessionId = 0;
+
+  let consecutiveVerifyCount = 0;
+  let consecutiveVerifyLabel = null;
+  let consecutiveLiarCount = 0;
+
   let quoteIndex = 0;
   let quoteInterval = null;
-  let toastTimeout = null;
-  let previewLoadingTimeout = null;
+  let lastResultImageUrl = "";
 
-  // 5. Screen Navigation
-  function showScreen(targetScreen) {
-    [screenLoading, screenError, screenReady].forEach((el) => {
-      el.classList.remove("active");
+  // Tiny offscreen 32x32 canvas for blank-wall detection (NEVER affects model input)
+  const flatCheckCanvas = document.createElement("canvas");
+  flatCheckCanvas.width = 32;
+  flatCheckCanvas.height = 32;
+  const flatCheckCtx = flatCheckCanvas.getContext("2d", { willReadFrequently: true });
+
+  // ---------------------------------------------------------
+  // 4. UI Helpers (Screens, Sound, Debug, Speech)
+  // ---------------------------------------------------------
+  function showScreen(target) {
+    [screenLoading, screenError, screenScanner, screenResult, screenLockout].forEach((s) => {
+      s.classList.remove("active");
     });
-    targetScreen.classList.add("active");
+    target.classList.add("active");
 
-    if (targetScreen === screenLoading) {
+    if (target === screenLoading) {
       startQuoteRotation();
     } else {
       stopQuoteRotation();
     }
   }
 
-  // 6. Quote Rotation Logic (every 4 seconds with smooth fade)
-  function renderQuote(index) {
-    const item = AI_QUOTES[index % AI_QUOTES.length];
-    quoteTextEl.textContent = item.text;
-    quoteAuthorEl.textContent = item.author;
+  function openPermissionModal() {
+    modalPermission.classList.remove("hidden");
+    modalPermission.classList.add("flex");
+  }
+
+  function closePermissionModal() {
+    modalPermission.classList.add("hidden");
+    modalPermission.classList.remove("flex");
+  }
+
+  function updateSoundUI() {
+    const iconSvg = isMuted
+      ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`
+      : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F6F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+    soundButtons.forEach((btn) => {
+      btn.innerHTML = iconSvg;
+    });
+  }
+
+  function updateDebugUI() {
+    debugButtons.forEach((btn) => {
+      if (debugMode) {
+        btn.classList.add("border-[#CC0000]", "text-[#FF3B30]", "bg-[#1C1015]");
+        btn.classList.remove("border-white/10", "text-[#6B7B90]", "bg-[#111622]");
+      } else {
+        btn.classList.remove("border-[#CC0000]", "text-[#FF3B30]", "bg-[#1C1015]");
+        btn.classList.add("border-white/10", "text-[#6B7B90]", "bg-[#111622]");
+      }
+    });
+    debugLivePanel.classList.toggle("hidden", !debugMode);
+    debugResultPanel.classList.toggle("hidden", !debugMode);
+  }
+
+  function updateDemoUI() {
+    scannerDemoBadge.classList.toggle("hidden", !demoMode);
+    resultDemoBadge.classList.toggle("hidden", !demoMode);
+    btnDemoSimScan.classList.toggle("hidden", !demoMode);
+    demoScenarioBar.classList.toggle("hidden", !demoMode);
+    demoScenarioBar.classList.toggle("flex", demoMode);
+  }
+
+  function speakHebrew(text) {
+    if (isMuted) return;
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "he-IL";
+        utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch {
+      // Ignore speech synthesis errors on unsupported browsers
+    }
+  }
+
+  // ---------------------------------------------------------
+  // 5. Quote Rotation (Every 4 Seconds)
+  // ---------------------------------------------------------
+  function renderQuote(idx) {
+    const q = AI_QUOTES[idx % AI_QUOTES.length];
+    quoteTextEl.textContent = q.text;
+    quoteAuthorEl.textContent = q.author;
   }
 
   function startQuoteRotation() {
     stopQuoteRotation();
     renderQuote(quoteIndex);
     quoteContainer.classList.remove("quote-hidden");
-
     quoteInterval = setInterval(() => {
       quoteContainer.classList.add("quote-hidden");
       setTimeout(() => {
@@ -599,135 +978,546 @@ window.dispatchEvent(new Event("faceapp-ready"));
     }
   }
 
-  // 7. Render Identity Chips
-  function renderIdentityChips(rawLabels) {
-    identityChips.innerHTML = "";
-    rawLabels.forEach((raw) => {
-      const hebrewName = mapLabelToHebrew(raw);
-      const chip = document.createElement("div");
-      chip.className =
-        "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#06090F] border border-white/[0.08] text-[14px] font-medium text-[#F4F6F9]";
-      chip.innerHTML = `
-        <span class="w-1.5 h-1.5 rounded-full bg-[#CC0000]"></span>
-        <span>${hebrewName}</span>
-      `;
-      identityChips.appendChild(chip);
-    });
-  }
-
-  // 8. Enter Ready / Demo Hub
-  function openReadyHub({ demo, labels }) {
-    isDemoMode = demo;
-    loadedLabels = labels;
-
-    if (isDemoMode) {
-      demoBadgeWrap.classList.remove("hidden");
-      demoBadgeWrap.classList.add("flex");
-      readyStatusTitle.textContent = "מצב הדגמה פעיל";
-      statusDot.className = "w-2.5 h-2.5 rounded-full bg-[#FF3B30] pulse-dot";
-      btnBackToError.classList.remove("hidden");
-      btnBackToError.classList.add("flex");
+  // ---------------------------------------------------------
+  // 6. Camera Control (Real FaceApp.startCamera)
+  // ---------------------------------------------------------
+  function setCameraMirrorClass() {
+    if (currentFacing === "user") {
+      cameraVideo.classList.add("mirror-front");
     } else {
-      demoBadgeWrap.classList.add("hidden");
-      demoBadgeWrap.classList.remove("flex");
-      readyStatusTitle.textContent = "מערכת ביומטרית מוכנה";
-      statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot";
-      btnBackToError.classList.add("hidden");
-      btnBackToError.classList.remove("flex");
+      cameraVideo.classList.remove("mirror-front");
+    }
+  }
+
+  function showCameraDeniedUI(reasonText = "") {
+    cameraActive = false;
+    stopScanLoop();
+    cameraDeniedOverlay.classList.remove("hidden");
+    cameraDeniedOverlay.classList.add("flex");
+    cameraErrorReason.textContent = reasonText;
+    btnSwitchCamera.classList.add("btn-disabled");
+    scannerStatusText.textContent = "מצב גלריה בלבד";
+  }
+
+  function hideCameraDeniedUI() {
+    cameraDeniedOverlay.classList.add("hidden");
+    cameraDeniedOverlay.classList.remove("flex");
+    btnSwitchCamera.classList.remove("btn-disabled");
+  }
+
+  async function tryStartCamera() {
+    hideCameraDeniedUI();
+    previewImage.classList.add("hidden");
+    setCameraMirrorClass();
+    scannerStatusText.textContent = "מפעיל מצלמה...";
+
+    try {
+      await window.FaceApp.startCamera(cameraVideo, currentFacing);
+      cameraActive = true;
+      writeStorage(KEY_CAM_GRANTED, "true");
+      scannerStatusText.textContent = "מזהה פנים...";
+      startScanLoop();
+    } catch (err) {
+      const msg = err && (err.message || err.name) ? String(err.message || err.name) : "Camera unavailable";
+      showCameraDeniedUI(msg);
+    }
+  }
+
+  // ---------------------------------------------------------
+  // 7. Blank-Wall Guard & Square Frame Capture
+  // ---------------------------------------------------------
+  function isBlankWallFrame(videoEl) {
+    const w = videoEl.videoWidth;
+    const h = videoEl.videoHeight;
+    if (!w || !h) return true;
+    const side = Math.min(w, h);
+    flatCheckCtx.drawImage(videoEl, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 32, 32);
+    const data = flatCheckCtx.getImageData(0, 0, 32, 32).data;
+    let sum = 0;
+    let sumSq = 0;
+    const count = 32 * 32;
+    for (let i = 0; i < data.length; i += 4) {
+      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      sum += lum;
+      sumSq += lum * lum;
+    }
+    const mean = sum / count;
+    const variance = Math.max(0, sumSq / count - mean * mean);
+    const stdDev = Math.sqrt(variance);
+    return stdDev < 14;
+  }
+
+  function captureSquareCanvas(source, mirror = false) {
+    const w = source.videoWidth || source.naturalWidth || source.width || 480;
+    const h = source.videoHeight || source.naturalHeight || source.height || 480;
+    const side = Math.min(w, h);
+    const outSize = Math.min(side, 640);
+    const c = document.createElement("canvas");
+    c.width = outSize;
+    c.height = outSize;
+    const ctx = c.getContext("2d");
+    if (mirror) {
+      ctx.translate(outSize, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(source, (w - side) / 2, (h - side) / 2, side, side, 0, 0, outSize, outSize);
+    return c;
+  }
+
+  // ---------------------------------------------------------
+  // 8. Demo Mode Prediction Generator
+  // ---------------------------------------------------------
+  function getDemoPredictions(preset = "random") {
+    if (preset === "yehonatan") {
+      return [
+        { label: "yehonatan", prob: 0.9142 },
+        { label: "maor", prob: 0.0531 },
+        { label: "ilay", prob: 0.0327 }
+      ];
+    }
+    if (preset === "maor") {
+      return [
+        { label: "maor", prob: 0.8836 },
+        { label: "ilay", prob: 0.0742 },
+        { label: "yehonatan", prob: 0.0422 }
+      ];
+    }
+    if (preset === "ilay") {
+      return [
+        { label: "ilay", prob: 0.8615 },
+        { label: "yehonatan", prob: 0.0891 },
+        { label: "maor", prob: 0.0494 }
+      ];
+    }
+    if (preset === "liar") {
+      return [
+        { label: "yehonatan", prob: 0.3612 },
+        { label: "maor", prob: 0.3348 },
+        { label: "ilay", prob: 0.3040 }
+      ];
+    }
+    const choices = ["yehonatan", "maor", "ilay", "liar"];
+    return getDemoPredictions(choices[Math.floor(Math.random() * choices.length)]);
+  }
+
+  function renderDebugLive(preds, stateLabel) {
+    debugStateBadge.textContent = stateLabel;
+    if (!preds || !preds.length) return;
+    debugLiveRows.innerHTML = preds
+      .map(
+        (p) =>
+          `<div class="flex items-center justify-between"><span>${mapLabelToHebrew(p.label)} (${p.label})</span><span dir="ltr">${p.prob.toFixed(4)}</span></div>`
+      )
+      .join("");
+  }
+
+  // ---------------------------------------------------------
+  // 9. Live Scanning Loop (350ms cadence, no overlap)
+  // ---------------------------------------------------------
+  function stopScanLoop() {
+    scanSessionId++;
+    if (scanLoopTimer) {
+      clearTimeout(scanLoopTimer);
+      scanLoopTimer = null;
+    }
+    consecutiveVerifyCount = 0;
+    consecutiveVerifyLabel = null;
+    consecutiveLiarCount = 0;
+  }
+
+  function startScanLoop() {
+    stopScanLoop();
+    if (!cameraActive || isAnalyzing) return;
+    const mySession = scanSessionId;
+
+    async function tick() {
+      if (mySession !== scanSessionId || !cameraActive || isAnalyzing) return;
+
+      if (cameraVideo.readyState < 2 || !cameraVideo.videoWidth) {
+        scanLoopTimer = setTimeout(tick, 350);
+        return;
+      }
+
+      // Blank-wall guard
+      if (isBlankWallFrame(cameraVideo)) {
+        consecutiveVerifyCount = 0;
+        consecutiveVerifyLabel = null;
+        consecutiveLiarCount = 0;
+        scannerStatusText.textContent = "מחפש פנים...";
+        renderDebugLive([], "קיר ריק");
+        scanLoopTimer = setTimeout(tick, 350);
+        return;
+      }
+
+      try {
+        const preds = demoMode
+          ? getDemoPredictions("yehonatan")
+          : await window.FaceApp.predict(cameraVideo);
+
+        if (mySession !== scanSessionId || isAnalyzing) return;
+
+        const top = preds[0];
+        if (!top) {
+          scanLoopTimer = setTimeout(tick, 350);
+          return;
+        }
+
+        if (top.prob >= 0.60) {
+          consecutiveLiarCount = 0;
+          if (consecutiveVerifyLabel === top.label) {
+            consecutiveVerifyCount++;
+          } else {
+            consecutiveVerifyLabel = top.label;
+            consecutiveVerifyCount = 1;
+          }
+          renderDebugLive(preds, consecutiveVerifyCount >= 2 ? "נעול" : "מתייצב...");
+
+          if (consecutiveVerifyCount >= 2) {
+            await runTwoSecondAnalysisFromVideo();
+            return;
+          }
+        } else if (top.prob < 0.45) {
+          consecutiveVerifyCount = 0;
+          consecutiveVerifyLabel = null;
+          consecutiveLiarCount++;
+          renderDebugLive(preds, consecutiveLiarCount >= 3 ? "נעול (מתחזה)" : "בודק...");
+
+          if (consecutiveLiarCount >= 3) {
+            await runTwoSecondAnalysisFromVideo();
+            return;
+          }
+        } else {
+          // Gray zone: 45% - 59.99%
+          consecutiveVerifyCount = 0;
+          consecutiveVerifyLabel = null;
+          consecutiveLiarCount = 0;
+          scannerStatusText.textContent = "מייצב סריקה...";
+          renderDebugLive(preds, "אזור אפור");
+        }
+      } catch {
+        // Ignore transient frame prediction error
+      }
+
+      if (mySession === scanSessionId && cameraActive && !isAnalyzing) {
+        scanLoopTimer = setTimeout(tick, 350);
+      }
     }
 
-    renderIdentityChips(loadedLabels);
-    showScreen(screenReady);
+    scanLoopTimer = setTimeout(tick, 350);
   }
 
-  // 9. Non-intrusive Toast Helper
-  function showToast(message) {
-    if (toastTimeout) clearTimeout(toastTimeout);
-    tacticalToast.textContent = message;
-    tacticalToast.classList.remove("hidden");
-    tacticalToast.classList.add("toast-enter");
-    toastTimeout = setTimeout(() => {
-      tacticalToast.classList.add("hidden");
-      tacticalToast.classList.remove("toast-enter");
-    }, 2600);
+  // ---------------------------------------------------------
+  // 10. 2-Second Laser Analysis (Live Video & Gallery Photo)
+  // ---------------------------------------------------------
+  async function runTwoSecondAnalysisFromVideo() {
+    if (isAnalyzing) return;
+    isAnalyzing = true;
+    stopScanLoop();
+
+    // Freeze current frame visually (mirrored if front camera) and unmirrored for model
+    const displayCanvas = captureSquareCanvas(cameraVideo, currentFacing === "user");
+    const modelCanvas = captureSquareCanvas(cameraVideo, false);
+    const frozenDataUrl = displayCanvas.toDataURL("image/jpeg", 0.92);
+
+    previewImage.src = frozenDataUrl;
+    previewImage.classList.remove("hidden");
+    viewfinderFrame.classList.add("viewfinder-analyzing");
+    analyzingBadge.classList.remove("hidden");
+    scannerStatusText.textContent = "מנתח פנים...";
+
+    await new Promise((r) => setTimeout(r, 2000));
+
+    let finalPreds;
+    try {
+      finalPreds = demoMode
+        ? getDemoPredictions("random")
+        : await window.FaceApp.predict(modelCanvas);
+    } catch {
+      finalPreds = getDemoPredictions("liar");
+    }
+
+    viewfinderFrame.classList.remove("viewfinder-analyzing");
+    analyzingBadge.classList.add("hidden");
+    isAnalyzing = false;
+
+    showResultScreen(frozenDataUrl, finalPreds);
   }
 
-  // 10. Camera Permission Dialog Controls
-  function openCameraModal() {
-    modalCamera.classList.remove("hidden");
-    modalCamera.classList.add("flex");
+  async function runTwoSecondAnalysisFromGalleryImage(imgEl, dataUrl) {
+    isAnalyzing = true;
+    stopScanLoop();
+    hideCameraDeniedUI();
+
+    previewImage.src = dataUrl;
+    previewImage.classList.remove("hidden");
+    viewfinderFrame.classList.add("viewfinder-analyzing");
+    analyzingBadge.classList.remove("hidden");
+    scannerStatusText.textContent = "מנתח תמונה מהגלריה...";
+
+    await new Promise((r) => setTimeout(r, 2000));
+
+    let finalPreds;
+    try {
+      finalPreds = demoMode
+        ? getDemoPredictions("random")
+        : await window.FaceApp.predict(imgEl);
+    } catch {
+      finalPreds = getDemoPredictions("liar");
+    }
+
+    viewfinderFrame.classList.remove("viewfinder-analyzing");
+    analyzingBadge.classList.add("hidden");
+    isAnalyzing = false;
+
+    showResultScreen(dataUrl, finalPreds);
   }
 
-  function closeCameraModal() {
-    modalCamera.classList.add("hidden");
-    modalCamera.classList.remove("flex");
+  // ---------------------------------------------------------
+  // 11. Result Screen Rendering
+  // ---------------------------------------------------------
+  function showResultScreen(imageUrl, preds) {
+    lastResultImageUrl = imageUrl;
+    resultImage.src = imageUrl;
+
+    const sorted = [...preds].sort((a, b) => b.prob - a.prob);
+    const top = sorted[0] || { label: "yehonatan", prob: 0 };
+
+    let isVerified = false;
+    let mainTitle = "";
+    let stampText = "";
+    let spokenWord = "";
+
+    if (top.prob >= 0.60) {
+      isVerified = true;
+      mainTitle = mapLabelToHebrew(top.label);
+      stampText = "מאומת";
+      spokenWord = mainTitle;
+    } else if (top.prob < 0.45) {
+      isVerified = false;
+      mainTitle = "שקרן!";
+      stampText = "שקרן!";
+      spokenWord = "שקרן!";
+    } else {
+      isVerified = false;
+      mainTitle = "לא בטוח";
+      stampText = "לא מאומת";
+      spokenWord = "לא בטוח";
+    }
+
+    resultMainName.textContent = mainTitle;
+    resultStamp.textContent = stampText;
+
+    // 3 Data Blocks
+    resultDataBlocks.innerHTML = sorted
+      .map((item, idx) => {
+        const pct = Math.round(item.prob * 100);
+        const nameHe = mapLabelToHebrew(item.label);
+        const highlight = isVerified && idx === 0;
+
+        if (highlight) {
+          return `
+            <div class="rounded-xl p-3 bg-[#1A1015] border border-[#CC0000] shadow-[0_0_16px_rgba(204,0,0,0.16)]">
+              <div class="flex items-center justify-between text-[15px] font-bold text-[#F4F6F9] mb-1.5">
+                <span>${nameHe}</span>
+                <span class="text-[#FF3B30]" dir="ltr">${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#06090F] overflow-hidden">
+                <div class="h-full rounded-full bg-[#CC0000]" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-xl px-3.5 py-2.5 bg-[#111622] border border-white/[0.06] flex items-center justify-between text-[14px] text-[#6B7B90]">
+            <span>${nameHe}</span>
+            <span class="font-medium" dir="ltr">${pct}%</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    // Debug 4-decimal readout
+    debugResultRows.innerHTML = sorted
+      .map(
+        (item) =>
+          `<div class="flex items-center justify-between"><span>${mapLabelToHebrew(item.label)} (${item.label})</span><span dir="ltr">${item.prob.toFixed(4)}</span></div>`
+      )
+      .join("");
+
+    showScreen(screenResult);
+    speakHebrew(spokenWord);
   }
 
-  // 11. Event Listeners
-  btnReloadApp.addEventListener("click", () => {
-    location.reload();
+  // ---------------------------------------------------------
+  // 12. Event Listeners
+  // ---------------------------------------------------------
+
+  // Reload buttons
+  btnReloadApp.addEventListener("click", () => location.reload());
+  btnLockoutReload.addEventListener("click", () => location.reload());
+
+  // Enter Demo Mode from Error Screen
+  btnEnterDemo.addEventListener("click", () => {
+    demoMode = true;
+    updateDemoUI();
+    showScreen(screenScanner);
+    openPermissionModal();
   });
 
-  btnEnterDemo.addEventListener("click", () => {
-    openReadyHub({
-      demo: true,
-      labels: ["yehonatan", "maor", "ilay"]
+  // Camera Permission Dialog: Allow -> directly switch to Scanner & call startCamera in click gesture
+  btnAllowCamera.addEventListener("click", () => {
+    closePermissionModal();
+    showScreen(screenScanner);
+    tryStartCamera();
+  });
+
+  // Camera Permission Dialog: Gallery Only -> switch to Scanner in Gallery-Only mode
+  btnGalleryOnly.addEventListener("click", () => {
+    closePermissionModal();
+    showScreen(screenScanner);
+    showCameraDeniedUI("");
+  });
+
+  // Retry camera inside Camera-Denied overlay
+  btnRetryCamera.addEventListener("click", () => {
+    tryStartCamera();
+  });
+
+  // Demo simulated live scan (when no camera is available in preview)
+  btnDemoSimScan.addEventListener("click", async () => {
+    if (!demoMode || isAnalyzing) return;
+    // Generate a clean tactical placeholder image canvas for the demo scan
+    const c = document.createElement("canvas");
+    c.width = 480;
+    c.height = 480;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#0B101B";
+    ctx.fillRect(0, 0, 480, 480);
+    ctx.strokeStyle = "#CC0000";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(240, 195, 68, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(240, 390, 115, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.fillStyle = "#6B7B90";
+    ctx.font = "bold 20px Rubik, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("BIOSCAN DEMO FRAME", 240, 445);
+
+    const dataUrl = c.toDataURL("image/png");
+    const img = new Image();
+    img.onload = () => runTwoSecondAnalysisFromGalleryImage(img, dataUrl);
+    img.src = dataUrl;
+  });
+
+  // Full Lockout link
+  btnNoGalleryAccess.addEventListener("click", () => {
+    stopScanLoop();
+    showScreen(screenLockout);
+  });
+
+  // Switch Camera (Front / Back)
+  btnSwitchCamera.addEventListener("click", () => {
+    if (!cameraActive || isAnalyzing) return;
+    currentFacing = currentFacing === "user" ? "environment" : "user";
+    writeStorage(KEY_FACING, currentFacing);
+    tryStartCamera();
+  });
+
+  // REAL GALLERY FILE INPUT CHANGE HANDLER
+  galleryInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    galleryInput.value = ""; // Allow selecting the same photo again
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      if (!dataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        showScreen(screenScanner);
+        runTwoSecondAnalysisFromGalleryImage(img, dataUrl);
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Sound Mute/Unmute Toggle (synced across screens + persisted)
+  soundButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      isMuted = !isMuted;
+      writeStorage(KEY_MUTED, isMuted);
+      updateSoundUI();
     });
   });
 
-  btnPreviewLoading.addEventListener("click", () => {
-    if (previewLoadingTimeout) clearTimeout(previewLoadingTimeout);
-    showScreen(screenLoading);
-    previewLoadingTimeout = setTimeout(() => {
-      showScreen(screenReady);
-    }, 4500);
+  // Debug Mode Toggle (synced across screens + persisted)
+  debugButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      debugMode = !debugMode;
+      writeStorage(KEY_DEBUG, debugMode);
+      updateDebugUI();
+    });
   });
 
-  btnPreviewCameraDialog.addEventListener("click", () => {
-    openCameraModal();
-  });
-
-  btnBackToError.addEventListener("click", () => {
-    errorDetailText.textContent = lastErrorMessage || "Demo mode preview of system error screen.";
-    showScreen(screenError);
-  });
-
-  btnAllowCamera.addEventListener("click", () => {
-    closeCameraModal();
-    showToast("בשלב 2 תופעל כאן המצלמה החיה.");
-  });
-
-  btnGalleryOnly.addEventListener("click", () => {
-    closeCameraModal();
-    showToast("בשלב 2 ייפתח כאן בוחר תמונה מהגלריה.");
-  });
-
-  modalCamera.addEventListener("click", (e) => {
-    if (e.target === modalCamera) {
-      closeCameraModal();
+  // Result Screen: Scan Again
+  btnScanAgain.addEventListener("click", () => {
+    previewImage.classList.add("hidden");
+    showScreen(screenScanner);
+    if (cameraActive) {
+      scannerStatusText.textContent = "מזהה פנים...";
+      startScanLoop();
+    } else {
+      showCameraDeniedUI(cameraErrorReason.textContent);
     }
   });
 
-  // 12. Startup: Wait for window.FaceApp or 'faceapp-ready', then call ONLY FaceApp.loadModel()
-  async function initStep1() {
+  // Demo Scenario Preset Buttons on Result Screen
+  demoPresetButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = btn.getAttribute("data-demo-preset");
+      if (!preset) return;
+      showResultScreen(lastResultImageUrl, getDemoPredictions(preset));
+    });
+  });
+
+  // ---------------------------------------------------------
+  // 13. Startup Sequence
+  // ---------------------------------------------------------
+  async function initApp() {
+    updateSoundUI();
+    updateDebugUI();
+    updateDemoUI();
     showScreen(screenLoading);
+
     try {
-      const labels = await window.FaceApp.loadModel();
-      openReadyHub({
-        demo: false,
-        labels: Array.isArray(labels) && labels.length ? labels : ["yehonatan", "maor", "ilay"]
-      });
+      await window.FaceApp.loadModel();
+      demoMode = false;
+      updateDemoUI();
+
+      if (readStorage(KEY_CAM_GRANTED, "false") === "true") {
+        showScreen(screenScanner);
+        tryStartCamera();
+      } else {
+        showScreen(screenScanner);
+        openPermissionModal();
+      }
     } catch (err) {
-      lastErrorMessage = err && (err.message || String(err)) || "Failed to load local model files.";
-      errorDetailText.textContent = lastErrorMessage;
+      const errMsg = err && (err.message || String(err)) || "Failed to load model.tflite / labels.json";
+      errorDetailText.textContent = errMsg;
       showScreen(screenError);
     }
   }
 
   if (window.FaceApp) {
-    initStep1();
+    initApp();
   } else {
-    window.addEventListener("faceapp-ready", initStep1, { once: true });
+    window.addEventListener("faceapp-ready", initApp, { once: true });
   }
 </script>
 </body>
