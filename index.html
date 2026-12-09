@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BioScan: מי מולי?</title>
+
+  <!-- Google Fonts: Rubik (400, 500, 700, 800) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-pitch: #06090F;
+      --bg-slate: #111622;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-red: #CC0000;
+      --alert-red: #FF3B30;
+      --text-primary: #F4F6F9;
+      --text-muted: #6B7B90;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-pitch);
+      color: var(--text-primary);
+      font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Tactical dot-matrix background */
+    .bg-tactical {
+      background-color: var(--bg-pitch);
+      background-image: radial-gradient(#111622 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    /* App shell: full screen on mobile, centered 430px tactical viewport on desktop */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid rgba(255, 255, 255, 0.04);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    @media (max-width: 430px) {
+      .app-shell {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    /* 48px rotating biometric spinner */
+    .bio-spinner {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid #111622;
+      border-top-color: #CC0000;
+      border-right-color: rgba(204, 0, 0, 0.35);
+      box-shadow: 0 0 18px rgba(204, 0, 0, 0.32), inset 0 0 10px rgba(204, 0, 0, 0.14);
+      animation: bioSpin 0.9s linear infinite;
+    }
+
+    @keyframes bioSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Smooth quote fade transition */
+    .quote-box {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .quote-hidden {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* Subtle pulsing status indicator */
+    .pulse-dot {
+      animation: tacticalPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes tacticalPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Modal pop-in animation */
+    .modal-backdrop {
+      transition: opacity 0.2s ease;
+    }
+    .modal-card {
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Toast notification animation */
+    .toast-enter {
+      animation: toastSlide 0.25s ease forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Tactical card surface */
+    .tactical-card {
+      background-color: var(--bg-slate);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Screen visibility helper */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+    .screen.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body class="bg-tactical antialiased selection:bg-[#CC0000] selection:text-white">
+
+  <div class="app-shell">
+
+    <!-- =========================================================
+         SCREEN 1: LOADING SCREEN (#screen-loading)
+         ========================================================= -->
+    <section id="screen-loading" class="screen active justify-between px-6 py-8 select-none" aria-live="polite">
+      <!-- Top Brand Header -->
+      <header class="flex items-center justify-center gap-3 pt-2">
+        <!-- Custom Red Biometric Scanner SVG Logo -->
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 10V6C4 4.89543 4.89543 4 6 4H10" stroke="#CC0000" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M22 4H26C27.1046 4 28 4.89543 28 6V10" stroke="#CC0000" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M28 22V26C28 27.1046 27.1046 28 26 28H22" stroke="#CC0000" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M10 28H6C4.89543 28 4 27.1046 4 26V22" stroke="#CC0000" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="16" cy="14" r="3.5" stroke="#FF3B30" stroke-width="2"/>
+          <path d="M10.5 22.5C11.4 19.9 13.5 18.5 16 18.5C18.5 18.5 20.6 19.9 21.5 22.5" stroke="#FF3B30" stroke-width="2" stroke-linecap="round"/>
+          <line x1="7" y1="16" x2="25" y2="16" stroke="#CC0000" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.7"/>
+        </svg>
+        <h1 class="text-[18px] font-bold tracking-tight text-[#F4F6F9]">
+          BioScan <span class="font-medium text-[#6B7B90]">(מי מולי?)</span>
+        </h1>
+      </header>
+
+      <!-- Center Spinner & Status -->
+      <main class="flex flex-col items-center justify-center text-center my-auto py-10">
+        <div class="relative flex items-center justify-center mb-6">
+          <div class="bio-spinner" role="status" aria-label="טוען"></div>
+        </div>
+        <p id="loading-status-text" class="text-[14px] font-medium text-[#6B7B90] mb-2">
+          טוען מערכת זיהוי ביומטרית...
+        </p>
+        <p class="text-[12px] text-[#6B7B90]/80 max-w-[280px] leading-relaxed">
+          בטעינה הראשונה יורדים כ־20MB לזיכרון המכשיר בלבד
+        </p>
+      </main>
+
+      <!-- Bottom Rotating AI Pioneers Quotes -->
+      <footer class="pb-4 min-h-[104px] flex flex-col items-center justify-end text-center">
+        <div id="quote-container" class="quote-box max-w-[340px]">
+          <p id="quote-text" class="text-[14px] leading-relaxed text-[#6B7B90] mb-2"></p>
+          <p id="quote-author" class="text-[12px] font-medium text-[#6B7B90]/75 tracking-wide"></p>
+        </div>
+      </footer>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: SYSTEM ERROR + DEMO MODE ENTRY (#screen-error)
+         ========================================================= -->
+    <section id="screen-error" class="screen bg-[#06090F] justify-center px-6 py-10">
+      <div class="flex flex-col items-center text-center w-full my-auto">
+        <!-- Red Warning Triangle SVG (56px, #FF3B30) -->
+        <div class="mb-5">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M25.4019 9.5C26.5566 7.5 29.4434 7.5 30.5981 9.5L49.6506 42.5C50.8053 44.5 49.3619 47 47.0526 47H8.94744C6.63804 47 5.19467 44.5 6.34937 42.5L25.4019 9.5Z" stroke="#FF3B30" stroke-width="2.8" fill="rgba(255, 59, 48, 0.08)"/>
+            <line x1="28" y1="20" x2="28" y2="33" stroke="#FF3B30" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="28" cy="39.5" r="2" fill="#FF3B30"/>
+          </svg>
+        </div>
+
+        <h2 class="text-[18px] font-bold text-[#F4F6F9] mb-4 leading-snug max-w-[300px]">
+          אירעה שגיאה בטעינת מערכת הזיהוי המקומית.
+        </h2>
+
+        <!-- Technical Error Detail Box -->
+        <div class="w-full tactical-card rounded-xl p-3.5 mb-7 text-left" dir="ltr">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] uppercase tracking-widest text-[#6B7B90] font-semibold">SYSTEM DIAGNOSTIC</span>
+            <span class="w-2 h-2 rounded-full bg-[#FF3B30]"></span>
+          </div>
+          <pre id="error-detail-text" class="text-[12px] font-mono text-[#F4F6F9]/85 whitespace-pre-wrap break-words m-0 max-h-28 overflow-y-auto leading-relaxed">Unknown initialization error</pre>
+        </div>
+
+        <!-- Primary & Secondary Action Buttons -->
+        <div class="w-full flex flex-col gap-3">
+          <button
+            id="btn-reload-app"
+            type="button"
+            class="w-full h-[56px] rounded-[12px] bg-[#CC0000] hover:bg-[#E00000] active:scale-[0.99] transition text-[#06090F] font-bold text-[18px] flex items-center justify-center shadow-[0_0_24px_rgba(204,0,0,0.28)] cursor-pointer"
+          >
+            אתחל אפליקציה מחדש
+          </button>
+
+          <button
+            id="btn-enter-demo"
+            type="button"
+            class="w-full h-[52px] rounded-[12px] bg-[#111622] border border-[#CC0000] hover:bg-[#191F2E] active:scale-[0.99] transition text-[#F4F6F9] font-medium text-[15px] flex items-center justify-center cursor-pointer"
+          >
+            הפעל מצב הדגמה
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: STEP 1 READY / DEMO PREVIEW HUB (#screen-ready)
+         ========================================================= -->
+    <section id="screen-ready" class="screen justify-between px-5 py-6">
+      <div>
+        <!-- Persistent Demo Mode Pill Badge (shown only in demo mode) -->
+        <div id="demo-badge-wrap" class="hidden justify-center mb-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1C1015] border border-[#CC0000]/60 text-[12px] font-medium text-[#FF3B30] shadow-[0_0_16px_rgba(204,0,0,0.16)]">
+            <span class="w-2 h-2 rounded-full bg-[#FF3B30] pulse-dot"></span>
+            <span>מצב הדגמה — תוצאות מדומות</span>
+          </div>
+        </div>
+
+        <!-- Header -->
+        <header class="flex items-center justify-between pb-4 mb-5 border-b border-white/[0.08]">
+          <div class="flex items-center gap-2.5">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4 10V6C4 4.89543 4.89543 4 6 4H10" stroke="#CC0000" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M22 4H26C27.1046 4 28 4.89543 28 6V10" stroke="#CC0000" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M28 22V26C28 27.1046 27.1046 28 26 28H22" stroke="#CC0000" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M10 28H6C4.89543 28 4 27.1046 4 26V22" stroke="#CC0000" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="16" cy="14" r="3.5" stroke="#FF3B30" stroke-width="2"/>
+              <path d="M10.5 22.5C11.4 19.9 13.5 18.5 16 18.5C18.5 18.5 20.6 19.9 21.5 22.5" stroke="#FF3B30" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <h1 class="text-[18px] font-bold text-[#F4F6F9] leading-none">
+                BioScan <span class="text-[#6B7B90] font-medium">(מי מולי?)</span>
+              </h1>
+            </div>
+          </div>
+          <span class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-[#111622] border border-white/[0.08] text-[#6B7B90]">
+            v1.0 • שלב 1
+          </span>
+        </header>
+
+        <!-- System Status Card -->
+        <div class="tactical-card rounded-2xl p-5 mb-5">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot"></span>
+              <h2 id="ready-status-title" class="text-[16px] font-bold text-[#F4F6F9]">
+                מערכת ביומטרית מוכנה
+              </h2>
+            </div>
+            <span class="text-[11px] font-mono text-[#6B7B90]" dir="ltr">LOCAL WASM</span>
+          </div>
+
+          <p class="text-[13px] text-[#6B7B90] mb-3">
+            זהויות טעונות במאגר המקומי:
+          </p>
+
+          <!-- Loaded Identities Chips -->
+          <div id="identity-chips" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically from labels.json or Demo Mode -->
+          </div>
+        </div>
+
+        <!-- Step 1 Interactive Design Preview Panel -->
+        <div class="tactical-card rounded-2xl p-5">
+          <div class="flex items-center gap-2 mb-3.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CC0000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <h3 class="text-[14px] font-bold text-[#F4F6F9]">בדיקת מצבי ממשק — שלב 1</h3>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <button
+              id="btn-preview-loading"
+              type="button"
+              class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#06090F] border border-white/[0.08] hover:border-[#CC0000]/60 active:scale-[0.99] transition flex items-center justify-between text-right cursor-pointer"
+            >
+              <span class="text-[14px] font-medium text-[#F4F6F9]">תצוגה חוזרת של מסך הטעינה (4 שניות)</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7B90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+
+            <button
+              id="btn-preview-camera-dialog"
+              type="button"
+              class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#06090F] border border-white/[0.08] hover:border-[#CC0000]/60 active:scale-[0.99] transition flex items-center justify-between text-right cursor-pointer"
+            >
+              <span class="text-[14px] font-medium text-[#F4F6F9]">תצוגת דיאלוג הרשאת מצלמה</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7B90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </button>
+
+            <button
+              id="btn-back-to-error"
+              type="button"
+              class="hidden w-full min-h-[46px] px-4 py-3 rounded-xl bg-transparent border border-[#CC0000]/40 hover:border-[#CC0000] active:scale-[0.99] transition items-center justify-between text-right cursor-pointer"
+            >
+              <span class="text-[14px] font-medium text-[#FF3B30]">חזרה למסך שגיאה</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Status Line -->
+      <footer class="pt-6 pb-2 text-center">
+        <p class="text-[12px] text-[#6B7B90]">
+          שלב 1 הושלם • בשלב 2 יחוברו המצלמה החיה והפקדים
+        </p>
+      </footer>
+    </section>
+
+    <!-- =========================================================
+         OVERLAY: CAMERA PERMISSION DIALOG (#modal-camera-permission)
+         ========================================================= -->
+    <div
+      id="modal-camera-permission"
+      class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-6 modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="camera-modal-title"
+    >
+      <div class="modal-card w-full max-w-[360px] tactical-card rounded-2xl p-6 shadow-2xl text-center">
+        <div class="w-12 h-12 rounded-xl bg-[#CC0000]/15 border border-[#CC0000]/30 flex items-center justify-center mx-auto mb-4">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </div>
+
+        <h3 id="camera-modal-title" class="text-[18px] font-bold text-[#F4F6F9] mb-2">
+          נדרשת גישה למצלמה
+        </h3>
+        <p class="text-[14px] text-[#6B7B90] leading-relaxed mb-6">
+          האפליקציה מנתחת פנים מקומית על המכשיר שלך בלבד.
+        </p>
+
+        <div class="flex flex-col gap-2.5">
+          <button
+            id="btn-allow-camera"
+            type="button"
+            class="w-full h-[50px] rounded-xl bg-[#CC0000] hover:bg-[#E00000] active:scale-[0.99] transition text-[#F4F6F9] font-bold text-[15px] cursor-pointer"
+          >
+            אפשר גישה
+          </button>
+          <button
+            id="btn-gallery-only"
+            type="button"
+            class="w-full h-[46px] rounded-xl bg-transparent hover:bg-white/[0.04] active:scale-[0.99] transition text-[#6B7B90] font-medium text-[14px] cursor-pointer"
+          >
+            שימוש בגלריה בלבד
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Feedback (never alert()) -->
+    <div
+      id="tactical-toast"
+      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#111622] border border-white/10 text-[13px] text-[#F4F6F9] shadow-xl whitespace-nowrap"
+      role="status"
+    ></div>
+
+  </div>
+
+<!-- ============ FIXED TECHNICAL BLOCK (tested): copy as is ============ -->
+<script type="importmap">
+{ "imports": {
+  "@litertjs/core": "https://cdn.jsdelivr.net/npm/@litertjs/core@2.6.0/dist/index.js",
+  "@litertjs/wasm-utils": "https://cdn.jsdelivr.net/npm/@litertjs/wasm-utils@2.6.0/dist/index.js"
+} }
+</script>
+<script type="module">
+import { loadLiteRt, loadAndCompile, Tensor } from "@litertjs/core";
+
+let engine = null, model = null, labels = [], SIZE = 160;
+
+// Loads the engine (about 11 MB, once) and the two files that sit next to index.html.
+async function loadModel(modelUrl = "model.tflite", labelsUrl = "labels.json") {
+  engine = engine || loadLiteRt("https://cdn.jsdelivr.net/npm/@litertjs/core@2.6.0/wasm/");
+  await engine;                                                      // the engine loads only once
+  model = await loadAndCompile(modelUrl, { accelerator: "wasm" });
+  const shape = Array.from(model.getInputDetails()[0].shape);       // e.g. [1, 160, 160, 3]
+  if (shape[0] !== 1) throw new Error("model.tflite has input " + JSON.stringify(shape) + "; export it again with the export cell (batch of 1)");
+  SIZE = shape[1];
+  labels = (await (await fetch(labelsUrl)).json()).labels;
+  return labels;
+}
+
+// source: <video> (live camera), <img> or <canvas>. Returns [{label, prob}], highest first.
+async function predict(source) {
+  const w = source.videoWidth || source.naturalWidth || source.width;
+  const h = source.videoHeight || source.naturalHeight || source.height;
+  if (!model) throw new Error("call loadModel() first");
+  if (!w || !h) throw new Error("the image or the camera is not ready yet");
+  const side = Math.min(w, h);                                       // CONTRACT 1: the center square, never stretched
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = SIZE;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(source, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SIZE, SIZE);
+  const rgba = ctx.getImageData(0, 0, SIZE, SIZE).data;
+  const x = new Float32Array(SIZE * SIZE * 3);                       // CONTRACT 2: RGB 0-255, NO division by 255
+  for (let i = 0, j = 0; i < rgba.length; i += 4) { x[j++] = rgba[i]; x[j++] = rgba[i + 1]; x[j++] = rgba[i + 2]; }
+  const input = new Tensor(x, [1, SIZE, SIZE, 3]);
+  const outputs = await model.run(input);
+  const probs = Array.from(outputs[0].toTypedArray());
+  input.delete(); outputs.forEach(t => t.delete());
+  return probs.map((p, i) => ({ label: labels[i], prob: p }))       // CONTRACT 3: the order of labels.json
+              .sort((a, b) => b.prob - a.prob);
+}
+
+// Starts the camera in a <video>. facing: "user" (front) or "environment" (back).
+async function startCamera(video, facing = "user") {
+  if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+  video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false,
+    video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1280 } } });
+  video.muted = true; video.playsInline = true; video.setAttribute("playsinline", "");
+  await video.play();
+}
+
+// Phones have no console: show every error on the screen.
+function showError(msg) {
+  let box = document.getElementById("error-box");
+  if (!box) { box = document.createElement("pre"); box.id = "error-box";
+    box.style.cssText = "position:fixed;bottom:0;left:0;right:0;max-height:40%;overflow:auto;margin:0;padding:8px;background:#b00020;color:#fff;font:12px monospace;direction:ltr;z-index:9999";
+    document.body.appendChild(box); }
+  box.textContent += String(msg) + "\n";
+}
+window.addEventListener("error", e => showError(e.message));
+window.addEventListener("unhandledrejection", e => showError(e.reason && (e.reason.stack || e.reason.message) || e.reason));
+
+window.FaceApp = { loadModel, predict, startCamera, showError };
+window.dispatchEvent(new Event("faceapp-ready"));
+</script>
+<!-- ============ END OF FIXED TECHNICAL BLOCK ============ -->
+
+<!-- =========================================================
+     APPLICATION LOGIC (STEP 1)
+     ========================================================= -->
+<script type="module">
+  // 1. Label Mapping (labels.json -> Hebrew display names)
+  const LABEL_MAP = {
+    ilay: "איליי",
+    maor: "מאור",
+    yehonatan: "יהונתן"
+  };
+
+  function mapLabelToHebrew(rawLabel) {
+    if (!rawLabel) return "";
+    const key = String(rawLabel).trim().toLowerCase();
+    return LABEL_MAP[key] || rawLabel;
+  }
+
+  // 2. Authentic AI Pioneers ("סנדקי ה־AI") Quotes in Hebrew
+  const AI_QUOTES = [
+    {
+      text: "״אנחנו מנסים לבנות מחשבים שלומדים מהניסיון, בדיוק כמו שהמוח האנושי עושה.״",
+      author: "— ג׳פרי הינטון (Geoffrey Hinton)"
+    },
+    {
+      text: "״בינה מלאכותית תעצים את האינטליגנציה האנושית, כפי שהמנוע העצים את הכוח הפיזי שלנו.״",
+      author: "— יאן לקון (Yann LeCun)"
+    },
+    {
+      text: "״למידה עמוקה עוסקת בלמידת ייצוגים היררכיים של העולם, מהפרטים הפשוטים ועד למושגים המופשטים.״",
+      author: "— יהושע בנג׳יו (Yoshua Bengio)"
+    },
+    {
+      text: "״אנחנו יכולים לראות רק מרחק קצר קדימה, אבל אנחנו רואים שם המון דברים שצריך לעשות.״",
+      author: "— אלן טיורינג (Alan Turing)"
+    },
+    {
+      text: "״אם נלמד מכונות לראות, נוכל להבין את העולם בצורה עמוקה ואנושית יותר.״",
+      author: "— פיי-פיי לי (Fei-Fei Li)"
+    },
+    {
+      text: "״בינה מלאכותית היא החשמל החדש — היא תשנה כמעט כל תחום בחיינו.״",
+      author: "— אנדרו אנג (Andrew Ng)"
+    }
+  ];
+
+  // 3. DOM Elements
+  const screenLoading = document.getElementById("screen-loading");
+  const screenError = document.getElementById("screen-error");
+  const screenReady = document.getElementById("screen-ready");
+
+  const quoteContainer = document.getElementById("quote-container");
+  const quoteTextEl = document.getElementById("quote-text");
+  const quoteAuthorEl = document.getElementById("quote-author");
+
+  const errorDetailText = document.getElementById("error-detail-text");
+  const btnReloadApp = document.getElementById("btn-reload-app");
+  const btnEnterDemo = document.getElementById("btn-enter-demo");
+
+  const demoBadgeWrap = document.getElementById("demo-badge-wrap");
+  const statusDot = document.getElementById("status-dot");
+  const readyStatusTitle = document.getElementById("ready-status-title");
+  const identityChips = document.getElementById("identity-chips");
+
+  const btnPreviewLoading = document.getElementById("btn-preview-loading");
+  const btnPreviewCameraDialog = document.getElementById("btn-preview-camera-dialog");
+  const btnBackToError = document.getElementById("btn-back-to-error");
+
+  const modalCamera = document.getElementById("modal-camera-permission");
+  const btnAllowCamera = document.getElementById("btn-allow-camera");
+  const btnGalleryOnly = document.getElementById("btn-gallery-only");
+  const tacticalToast = document.getElementById("tactical-toast");
+
+  // 4. App State
+  let isDemoMode = false;
+  let loadedLabels = [];
+  let lastErrorMessage = "";
+  let quoteIndex = 0;
+  let quoteInterval = null;
+  let toastTimeout = null;
+  let previewLoadingTimeout = null;
+
+  // 5. Screen Navigation
+  function showScreen(targetScreen) {
+    [screenLoading, screenError, screenReady].forEach((el) => {
+      el.classList.remove("active");
+    });
+    targetScreen.classList.add("active");
+
+    if (targetScreen === screenLoading) {
+      startQuoteRotation();
+    } else {
+      stopQuoteRotation();
+    }
+  }
+
+  // 6. Quote Rotation Logic (every 4 seconds with smooth fade)
+  function renderQuote(index) {
+    const item = AI_QUOTES[index % AI_QUOTES.length];
+    quoteTextEl.textContent = item.text;
+    quoteAuthorEl.textContent = item.author;
+  }
+
+  function startQuoteRotation() {
+    stopQuoteRotation();
+    renderQuote(quoteIndex);
+    quoteContainer.classList.remove("quote-hidden");
+
+    quoteInterval = setInterval(() => {
+      quoteContainer.classList.add("quote-hidden");
+      setTimeout(() => {
+        quoteIndex = (quoteIndex + 1) % AI_QUOTES.length;
+        renderQuote(quoteIndex);
+        quoteContainer.classList.remove("quote-hidden");
+      }, 450);
+    }, 4000);
+  }
+
+  function stopQuoteRotation() {
+    if (quoteInterval) {
+      clearInterval(quoteInterval);
+      quoteInterval = null;
+    }
+  }
+
+  // 7. Render Identity Chips
+  function renderIdentityChips(rawLabels) {
+    identityChips.innerHTML = "";
+    rawLabels.forEach((raw) => {
+      const hebrewName = mapLabelToHebrew(raw);
+      const chip = document.createElement("div");
+      chip.className =
+        "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#06090F] border border-white/[0.08] text-[14px] font-medium text-[#F4F6F9]";
+      chip.innerHTML = `
+        <span class="w-1.5 h-1.5 rounded-full bg-[#CC0000]"></span>
+        <span>${hebrewName}</span>
+      `;
+      identityChips.appendChild(chip);
+    });
+  }
+
+  // 8. Enter Ready / Demo Hub
+  function openReadyHub({ demo, labels }) {
+    isDemoMode = demo;
+    loadedLabels = labels;
+
+    if (isDemoMode) {
+      demoBadgeWrap.classList.remove("hidden");
+      demoBadgeWrap.classList.add("flex");
+      readyStatusTitle.textContent = "מצב הדגמה פעיל";
+      statusDot.className = "w-2.5 h-2.5 rounded-full bg-[#FF3B30] pulse-dot";
+      btnBackToError.classList.remove("hidden");
+      btnBackToError.classList.add("flex");
+    } else {
+      demoBadgeWrap.classList.add("hidden");
+      demoBadgeWrap.classList.remove("flex");
+      readyStatusTitle.textContent = "מערכת ביומטרית מוכנה";
+      statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 pulse-dot";
+      btnBackToError.classList.add("hidden");
+      btnBackToError.classList.remove("flex");
+    }
+
+    renderIdentityChips(loadedLabels);
+    showScreen(screenReady);
+  }
+
+  // 9. Non-intrusive Toast Helper
+  function showToast(message) {
+    if (toastTimeout) clearTimeout(toastTimeout);
+    tacticalToast.textContent = message;
+    tacticalToast.classList.remove("hidden");
+    tacticalToast.classList.add("toast-enter");
+    toastTimeout = setTimeout(() => {
+      tacticalToast.classList.add("hidden");
+      tacticalToast.classList.remove("toast-enter");
+    }, 2600);
+  }
+
+  // 10. Camera Permission Dialog Controls
+  function openCameraModal() {
+    modalCamera.classList.remove("hidden");
+    modalCamera.classList.add("flex");
+  }
+
+  function closeCameraModal() {
+    modalCamera.classList.add("hidden");
+    modalCamera.classList.remove("flex");
+  }
+
+  // 11. Event Listeners
+  btnReloadApp.addEventListener("click", () => {
+    location.reload();
+  });
+
+  btnEnterDemo.addEventListener("click", () => {
+    openReadyHub({
+      demo: true,
+      labels: ["yehonatan", "maor", "ilay"]
+    });
+  });
+
+  btnPreviewLoading.addEventListener("click", () => {
+    if (previewLoadingTimeout) clearTimeout(previewLoadingTimeout);
+    showScreen(screenLoading);
+    previewLoadingTimeout = setTimeout(() => {
+      showScreen(screenReady);
+    }, 4500);
+  });
+
+  btnPreviewCameraDialog.addEventListener("click", () => {
+    openCameraModal();
+  });
+
+  btnBackToError.addEventListener("click", () => {
+    errorDetailText.textContent = lastErrorMessage || "Demo mode preview of system error screen.";
+    showScreen(screenError);
+  });
+
+  btnAllowCamera.addEventListener("click", () => {
+    closeCameraModal();
+    showToast("בשלב 2 תופעל כאן המצלמה החיה.");
+  });
+
+  btnGalleryOnly.addEventListener("click", () => {
+    closeCameraModal();
+    showToast("בשלב 2 ייפתח כאן בוחר תמונה מהגלריה.");
+  });
+
+  modalCamera.addEventListener("click", (e) => {
+    if (e.target === modalCamera) {
+      closeCameraModal();
+    }
+  });
+
+  // 12. Startup: Wait for window.FaceApp or 'faceapp-ready', then call ONLY FaceApp.loadModel()
+  async function initStep1() {
+    showScreen(screenLoading);
+    try {
+      const labels = await window.FaceApp.loadModel();
+      openReadyHub({
+        demo: false,
+        labels: Array.isArray(labels) && labels.length ? labels : ["yehonatan", "maor", "ilay"]
+      });
+    } catch (err) {
+      lastErrorMessage = err && (err.message || String(err)) || "Failed to load local model files.";
+      errorDetailText.textContent = lastErrorMessage;
+      showScreen(screenError);
+    }
+  }
+
+  if (window.FaceApp) {
+    initStep1();
+  } else {
+    window.addEventListener("faceapp-ready", initStep1, { once: true });
+  }
+</script>
+</body>
+</html>
