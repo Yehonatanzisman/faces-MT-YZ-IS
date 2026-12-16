@@ -99,6 +99,20 @@
       }
     }
 
+    /* Screen fill-light mode when hardware rear torch is unavailable (e.g. front camera / iOS) */
+    body.screen-torch-on,
+    body.screen-torch-on .app-shell {
+      background-color: #FFFFFF !important;
+    }
+    body.screen-torch-on .viewfinder-frame {
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 48px 16px rgba(255, 255, 255, 0.95);
+    }
+    body.screen-torch-on #screen-scanner header span,
+    body.screen-torch-on #screen-scanner footer h2 {
+      color: #06090F !important;
+    }
+
     /* Screen switching */
     .screen {
       display: none;
@@ -114,7 +128,15 @@
     .tactical-card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      transition: background-color 0.35s ease, border-color 0.35s ease;
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.25s ease;
+    }
+
+    /* Active Flashlight button style */
+    .torch-btn-active {
+      background-color: rgba(250, 204, 21, 0.18) !important;
+      border-color: #FACC15 !important;
+      color: #FEF08A !important;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.38);
     }
 
     .text-muted-theme {
@@ -164,7 +186,7 @@
       background-color: var(--bg-surface);
       border: 1.5px solid rgba(255, 255, 255, 0.1);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-      transition: background-color 0.35s ease;
+      transition: background-color 0.35s ease, box-shadow 0.35s ease;
     }
 
     /* Mirror selfie preview ONLY via CSS */
@@ -292,7 +314,7 @@
     aria-label="בחר תמונה מהגלריה"
   />
 
-  <!-- SLEEK THEME TOAST PILL -->
+  <!-- SLEEK TOAST PILL -->
   <div
     id="theme-toast"
     class="theme-toast tactical-card px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 border-[#CC0000]/60 text-[13px] font-medium text-[#F4F6F9] whitespace-nowrap"
@@ -433,7 +455,7 @@
             מצב בדיקה
           </button>
 
-          <!-- Background Theme Switcher Button (Replaces old sound button) -->
+          <!-- Background Theme Switcher Button -->
           <button
             type="button"
             class="btn-theme-toggle relative w-[44px] h-[44px] rounded-full tactical-card flex items-center justify-center text-[#F4F6F9] hover:border-[#CC0000]/70 active:scale-95 transition cursor-pointer"
@@ -563,26 +585,41 @@
         </div>
       </div>
 
-      <!-- Bottom Area: Heading + Camera (Right) & Gallery (Left) -->
+      <!-- Bottom Area: Heading + Camera (Right) + Flashlight (Center) + Gallery (Left) -->
       <footer class="flex flex-col items-center gap-2.5 pb-1">
         <h2 class="text-[18px] font-bold text-[#F4F6F9]">מצב סריקה</h2>
 
-        <!-- RTL Row: First child = Bottom-Right (ימין למטה), Second child = Bottom-Left (שמאל למטה) -->
-        <div class="w-full grid grid-cols-2 gap-4">
+        <!-- RTL Row: First = Bottom-Right (מצלמה), Second = Center (פנס), Third = Bottom-Left (גלריה) -->
+        <div class="w-full grid grid-cols-3 gap-3">
           <!-- Bottom-Right: Switch Camera Button -->
           <button
             id="btn-switch-camera"
             type="button"
             class="h-[80px] rounded-[16px] tactical-card hover:border-[#CC0000]/60 active:scale-[0.98] transition flex flex-col items-center justify-center gap-1.5 text-[#F4F6F9] cursor-pointer"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>
               <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/>
               <circle cx="12" cy="12" r="3"/>
               <path d="m18 22-3-3 3-3"/>
               <path d="m6 2 3 3-3 3"/>
             </svg>
-            <span class="text-[14px] font-medium">מצלמה</span>
+            <span class="text-[13px] font-medium">מצלמה</span>
+          </button>
+
+          <!-- Bottom-Center: Flashlight (Torch / Screen Fill-Light) Button -->
+          <button
+            id="btn-toggle-torch"
+            type="button"
+            aria-pressed="false"
+            class="h-[80px] rounded-[16px] tactical-card hover:border-[#CC0000]/60 active:scale-[0.98] transition flex flex-col items-center justify-center gap-1.5 text-[#F4F6F9] cursor-pointer"
+          >
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/>
+              <line x1="6" y1="6" x2="18" y2="6"/>
+              <line x1="12" y1="12" x2="12" y2="12.01"/>
+            </svg>
+            <span id="torch-btn-label" class="text-[13px] font-medium">פנס</span>
           </button>
 
           <!-- Bottom-Left: Real Gallery Trigger Label -->
@@ -590,12 +627,12 @@
             for="gallery-input"
             class="h-[80px] rounded-[16px] tactical-card hover:border-[#CC0000]/60 active:scale-[0.98] transition flex flex-col items-center justify-center gap-1.5 text-[#F4F6F9] cursor-pointer"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            <span class="text-[14px] font-medium">גלריה</span>
+            <span class="text-[13px] font-medium">גלריה</span>
           </label>
         </div>
       </footer>
@@ -886,7 +923,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
 <!-- ============ END OF FIXED TECHNICAL BLOCK ============ -->
 
 <!-- =========================================================
-     BIOSCAN APPLICATION LOGIC (NO SOUND, 3-COLOR THEME, HISTORY)
+     BIOSCAN APPLICATION LOGIC (TORCH FLASHLIGHT, 3-COLOR THEME, HISTORY)
      ========================================================= -->
 <script type="module">
   // ---------------------------------------------------------
@@ -985,6 +1022,8 @@ window.dispatchEvent(new Event("faceapp-ready"));
   const btnRetryCamera = document.getElementById("btn-retry-camera");
   const btnNoGalleryAccess = document.getElementById("btn-no-gallery-access");
   const btnSwitchCamera = document.getElementById("btn-switch-camera");
+  const btnToggleTorch = document.getElementById("btn-toggle-torch");
+  const torchBtnLabel = document.getElementById("torch-btn-label");
 
   const scannerDemoBadge = document.getElementById("scanner-demo-badge");
   const resultDemoBadge = document.getElementById("result-demo-badge");
@@ -1042,6 +1081,8 @@ window.dispatchEvent(new Event("faceapp-ready"));
   let currentFacing = readStorage(KEY_FACING, "user") === "environment" ? "environment" : "user";
   let debugMode = readStorage(KEY_DEBUG, "false") === "true";
   let cameraActive = false;
+  let torchEnabled = false;
+  let hardwareTorchActive = false;
   let isAnalyzing = false;
   let scanLoopTimer = null;
   let scanSessionId = 0;
@@ -1062,8 +1103,18 @@ window.dispatchEvent(new Event("faceapp-ready"));
   const flatCheckCtx = flatCheckCanvas.getContext("2d", { willReadFrequently: true });
 
   // ---------------------------------------------------------
-  // 4. Theme Switcher (3 Tactical Dark Themes + Toast)
+  // 4. Toast Helper & Theme Switcher (3 Tactical Dark Themes)
   // ---------------------------------------------------------
+  function showStatusToast(text, dotColor = "#CC0000") {
+    toastColorDot.style.backgroundColor = dotColor;
+    toastText.textContent = text;
+    themeToast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      themeToast.classList.remove("show");
+    }, 2200);
+  }
+
   function applyTheme(idx, showToast = false) {
     currentThemeIndex = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
     const theme = THEMES[currentThemeIndex];
@@ -1075,18 +1126,83 @@ window.dispatchEvent(new Event("faceapp-ready"));
     });
 
     if (showToast) {
-      toastColorDot.style.backgroundColor = theme.swatch;
-      toastText.textContent = `עיצוב רקע: ${theme.name}`;
-      themeToast.classList.add("show");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        themeToast.classList.remove("show");
-      }, 2000);
+      showStatusToast(`עיצוב רקע: ${theme.name}`, theme.swatch);
     }
   }
 
   // ---------------------------------------------------------
-  // 5. Screen Switching, Debug UI & Demo UI
+  // 5. Flashlight (Hardware LED Torch + Screen Fill-Light Fallback)
+  // ---------------------------------------------------------
+  function getActiveVideoTrack() {
+    if (!cameraVideo.srcObject || typeof cameraVideo.srcObject.getVideoTracks !== "function") {
+      return null;
+    }
+    const tracks = cameraVideo.srcObject.getVideoTracks();
+    return tracks && tracks.length ? tracks[0] : null;
+  }
+
+  function updateTorchUI() {
+    btnToggleTorch.setAttribute("aria-pressed", String(torchEnabled));
+    if (torchEnabled) {
+      btnToggleTorch.classList.add("torch-btn-active");
+      torchBtnLabel.textContent = "פנס פעיל";
+    } else {
+      btnToggleTorch.classList.remove("torch-btn-active");
+      torchBtnLabel.textContent = "פנס";
+    }
+  }
+
+  async function applyTorchState(enable, notifyUser = true) {
+    torchEnabled = Boolean(enable);
+    hardwareTorchActive = false;
+    document.body.classList.remove("screen-torch-on");
+
+    const track = getActiveVideoTrack();
+
+    if (!torchEnabled) {
+      if (track && typeof track.applyConstraints === "function") {
+        try {
+          await track.applyConstraints({ advanced: [{ torch: false }] });
+        } catch {
+          // Ignore if track does not support torch constraint
+        }
+      }
+      updateTorchUI();
+      if (notifyUser) showStatusToast("הפנס כובה", "#6B7B90");
+      return;
+    }
+
+    // Attempt 1: Native camera hardware LED torch (works on rear camera on supported mobile browsers)
+    if (track && typeof track.getCapabilities === "function") {
+      try {
+        const caps = track.getCapabilities();
+        if (caps && caps.torch) {
+          await track.applyConstraints({ advanced: [{ torch: true }] });
+          hardwareTorchActive = true;
+        }
+      } catch {
+        hardwareTorchActive = false;
+      }
+    }
+
+    // Attempt 2: Screen Fill-Light fallback (for front selfie camera or iOS Safari where WebKit blocks LED torch)
+    if (!hardwareTorchActive) {
+      document.body.classList.add("screen-torch-on");
+      if (notifyUser) {
+        const hint = currentFacing === "user"
+          ? "פנס מסך הופעל (להארת הפנים בחושך)"
+          : "פנס מסך הופעל (פנס אחורי אינו נתמך בדפדפן זה)";
+        showStatusToast(hint, "#FACC15");
+      }
+    } else if (notifyUser) {
+      showStatusToast("פנס מצלמה אחורית הופעל", "#FACC15");
+    }
+
+    updateTorchUI();
+  }
+
+  // ---------------------------------------------------------
+  // 6. Screen Switching, Debug UI & Demo UI
   // ---------------------------------------------------------
   function showScreen(target) {
     [screenLoading, screenError, screenScanner, screenResult, screenLocked].forEach((s) => {
@@ -1133,7 +1249,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 6. Local Scan History (Up to 15 Compressed Thumbnails)
+  // 7. Local Scan History (Up to 15 Compressed Thumbnails)
   // ---------------------------------------------------------
   function loadHistoryFromStorage() {
     try {
@@ -1257,7 +1373,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 7. Quote Rotation (Every 4 Seconds)
+  // 8. Quote Rotation (Every 4 Seconds)
   // ---------------------------------------------------------
   function renderQuote(idx) {
     const q = AI_QUOTES[idx % AI_QUOTES.length];
@@ -1287,7 +1403,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 8. Camera Control (Uses ONLY FaceApp.startCamera)
+  // 9. Camera Control (Uses ONLY FaceApp.startCamera)
   // ---------------------------------------------------------
   function setCameraMirrorClass() {
     if (currentFacing === "user") {
@@ -1325,6 +1441,9 @@ window.dispatchEvent(new Event("faceapp-ready"));
       await window.FaceApp.startCamera(cameraVideo, currentFacing);
       cameraActive = true;
       writeStorage(KEY_CAM_GRANTED, "true");
+      if (torchEnabled) {
+        await applyTorchState(true, false);
+      }
       scannerStatusText.textContent = "מזהה פנים...";
       viewfinderPill.textContent = "מחפש פנים...";
       startScanLoop();
@@ -1335,9 +1454,10 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 9. Blank-Wall Guard & Square Frame Capture
+  // 10. Blank-Wall Guard & Square Frame Capture
   // ---------------------------------------------------------
   function isBlankWallFrame(videoEl) {
+    if (torchEnabled) return false;
     const w = videoEl.videoWidth;
     const h = videoEl.videoHeight;
     if (!w || !h) return true;
@@ -1354,7 +1474,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
     }
     const mean = sum / count;
     const variance = Math.max(0, sumSq / count - mean * mean);
-    return Math.sqrt(variance) < 14;
+    return Math.sqrt(variance) < 8;
   }
 
   function captureSquareCanvas(source, mirror = false) {
@@ -1375,7 +1495,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 10. Demo Mode Prediction Generator & Debug Renderer
+  // 11. Demo Mode Prediction Generator & Debug Renderer
   // ---------------------------------------------------------
   function getDemoPredictions(preset = "random") {
     if (preset === "yehonatan") {
@@ -1422,7 +1542,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 11. Live Scanning Loop (350ms cadence, 2 consecutive frames)
+  // 12. Live Scanning Loop (350ms cadence, 2 consecutive frames)
   // ---------------------------------------------------------
   function stopScanLoop() {
     scanSessionId++;
@@ -1520,7 +1640,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 12. 2-Second Laser Analysis (Live Video, Gallery & Demo)
+  // 13. 2-Second Laser Analysis (Live Video, Gallery & Demo)
   // ---------------------------------------------------------
   async function runTwoSecondAnalysisFromVideo() {
     if (isAnalyzing) return;
@@ -1550,6 +1670,9 @@ window.dispatchEvent(new Event("faceapp-ready"));
 
     viewfinderFrame.classList.remove("viewfinder-analyzing");
     isAnalyzing = false;
+
+    // Turn off bright screen-torch on result view so result card is crisp & readable
+    document.body.classList.remove("screen-torch-on");
 
     showResultScreen(frozenDataUrl, finalPreds, true);
   }
@@ -1583,6 +1706,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
 
     viewfinderFrame.classList.remove("viewfinder-analyzing");
     isAnalyzing = false;
+    document.body.classList.remove("screen-torch-on");
 
     showResultScreen(dataUrl, finalPreds, true);
   }
@@ -1610,7 +1734,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 13. Result Screen Rendering
+  // 14. Result Screen Rendering
   // ---------------------------------------------------------
   function showResultScreen(imageUrl, preds, saveToHistory = true) {
     resultImage.src = imageUrl;
@@ -1686,7 +1810,7 @@ window.dispatchEvent(new Event("faceapp-ready"));
   }
 
   // ---------------------------------------------------------
-  // 14. Event Listeners
+  // 15. Event Listeners
   // ---------------------------------------------------------
 
   // 3-Color Background Theme Switcher
@@ -1694,6 +1818,12 @@ window.dispatchEvent(new Event("faceapp-ready"));
     btn.addEventListener("click", () => {
       applyTheme(currentThemeIndex + 1, true);
     });
+  });
+
+  // Flashlight (Torch / Screen Fill-Light) Toggle
+  btnToggleTorch.addEventListener("click", async () => {
+    if (isAnalyzing) return;
+    await applyTorchState(!torchEnabled, true);
   });
 
   // Debug Mode Toggle
@@ -1795,10 +1925,13 @@ window.dispatchEvent(new Event("faceapp-ready"));
   });
 
   // Result Screen: Scan Again
-  btnScanAgain.addEventListener("click", () => {
+  btnScanAgain.addEventListener("click", async () => {
     previewImage.classList.add("hidden");
     showScreen(screenScanner);
     if (cameraActive) {
+      if (torchEnabled) {
+        await applyTorchState(true, false);
+      }
       scannerStatusText.textContent = "מזהה פנים...";
       viewfinderPill.textContent = "מחפש פנים...";
       startScanLoop();
@@ -1808,10 +1941,11 @@ window.dispatchEvent(new Event("faceapp-ready"));
   });
 
   // ---------------------------------------------------------
-  // 15. Startup Sequence
+  // 16. Startup Sequence
   // ---------------------------------------------------------
   async function initApp() {
     applyTheme(currentThemeIndex, false);
+    updateTorchUI();
     updateDebugUI();
     updateDemoUI();
     updateHistoryBadges();
